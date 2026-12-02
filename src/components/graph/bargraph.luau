@@ -3,6 +3,7 @@ local theme = require(script.Parent.Parent.Parent.util.theme)
 local container = require(script.Parent.Parent.util.container)
 
 local create = vide.create
+local derive = vide.derive
 local indexes = vide.indexes
 local read = vide.read
 
@@ -23,13 +24,18 @@ type props = {
 
 return function(props: props)
 
-	local max = props.max or function()
-		return math.max(unpack(props.values()))
-	end
+	local max = props.max or derive(function()
+		local values = props.values()
+		local max = values[1] or 0
+		for _, value in values do
+			max = math.max(max, value)
+		end
+		return max
+	end)
 
-	local function total()
+	local total = derive(function()
 		return #props.values()
-	end
+	end)
 
 	return container {
 
