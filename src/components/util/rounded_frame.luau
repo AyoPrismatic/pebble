@@ -6,6 +6,7 @@ single corner.
 ]]
 
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local fixed = require(script.Parent.Parent.Parent.util.fixed)
 local container = require(script.Parent.container)
 
 local create = vide.create
@@ -41,9 +42,10 @@ local function rounded_frame(props: rounded_frame)
 			Name = name,
 			AutoLocalize = false,
 
-			Size = function()
-				return UDim2.new(read(udim), read(udim))
-			end,
+			Size = fixed(function()
+				local udim = read(udim)
+				return UDim2.new(udim, udim)
+			end, udim),
 			Position = position,
 			AnchorPoint = anchor_point,
 
@@ -92,21 +94,21 @@ local function rounded_frame(props: rounded_frame)
 				
 				Name = "FrameLeft",
 
-				Size = function()
+				Size = fixed(function()
 					return UDim2.new(
 						0.5,
 						0,
 						1 - read(topleft).Scale - read(bottomleft).Scale,
 						- (read(topleft).Offset + read(bottomleft).Offset)
 					)
-				end,
-				Position = function()
+				end, topleft, bottomleft),
+				Position = fixed(function()
 					return UDim2.new(
 						0, 0,
 						0.5 + read(topleft).Scale / 2 - read(bottomleft).Scale / 2,
 						0 + read(topleft).Offset / 2 - read(bottomleft).Offset / 2
 					)
-				end,
+				end, topleft, bottomleft),
 				AnchorPoint = Vector2.new(0, 0.5),
 
 				BackgroundColor3 = props.color,
@@ -117,21 +119,21 @@ local function rounded_frame(props: rounded_frame)
 				Name = "FrameRight",
 				AutoLocalize = false,
 
-				Size = function()
+				Size = fixed(function()
 					return UDim2.new(
 						0.5,
 						0,
 						1 - read(topright).Scale - read(bottomright).Scale,
 						- (read(topright).Offset + read(bottomright).Offset)
 					)
-				end,
-				Position = function()
+				end, topright, bottomright),
+				Position = fixed(function()
 					return UDim2.new(
 						1, 0,
 						0.5 + read(topright).Scale / 2 - read(bottomright).Scale / 2,
 						0 + read(topright).Offset / 2 - read(bottomright).Offset / 2
 					)
-				end,
+				end, topright, bottomright),
 				AnchorPoint = Vector2.new(1, 0.5),
 
 				BackgroundColor3 = props.color,
@@ -142,21 +144,21 @@ local function rounded_frame(props: rounded_frame)
 				Name = "FrameTop",
 				AutoLocalize = false,
 
-				Size = function()
+				Size = fixed(function()
 					return UDim2.new(
 						1 - read(topleft).Scale - read(topright).Scale,
 						- (read(topleft).Offset + read(topright).Offset),
 						0.5,
 						0
 					)
-				end,
-				Position = function()
+				end, topleft, topright),
+				Position = fixed(function()
 					return UDim2.new(
 						0.5 + read(topleft).Scale / 2 - read(topright).Scale / 2,
 						0 + read(topleft).Offset / 2 - read(topright).Offset / 2,
 						0, 0
 					)
-				end,
+				end, topleft, topright),
 				AnchorPoint = Vector2.new(0.5, 0),
 
 				BackgroundColor3 = props.color,
@@ -167,21 +169,21 @@ local function rounded_frame(props: rounded_frame)
 				Name = "FrameBottom",
 				AutoLocalize = false,
 
-				Size = function()
+				Size = fixed(function()
 					return UDim2.new(
 						1 - read(bottomleft).Scale - read(bottomright).Scale,
 						- (read(bottomleft).Offset + read(bottomright).Offset),
 						0.5,
 						0
 					)
-				end,
-				Position = function()
+				end, bottomleft, bottomright),
+				Position = fixed(function()
 					return UDim2.new(
 						0.5 + read(bottomleft).Scale / 2 - read(bottomright).Scale / 2,
 						0 + read(bottomleft).Offset / 2 - read(bottomright).Offset / 2,
 						1, 0
 					)
-				end,
+				end, bottomleft, bottomright),
 				AnchorPoint = Vector2.new(0.5, 1),
 
 				BackgroundColor3 = props.color,
