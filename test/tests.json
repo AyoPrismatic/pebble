@@ -1,7 +1,7 @@
 {
-	"passed": 60,
+	"passed": 61,
 	"failed": 0,
-	"known_failures": 3,
+	"known_failures": 2,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -63,7 +63,7 @@
 		{"id": "bug/theme-colours-work-in-derive", "status": "pass"},
 		{"id": "bug/resizeable-bar-extra-base-splits", "status": "pass"},
 		{"id": "bug/select-out-of-range", "status": "pass"},
-		{"id": "bug/widget-press-inside-does-not-resize", "status": "known_failure", "note": "upstream bug: the inset is subtracted from the wrong variable"},
+		{"id": "bug/widget-press-inside-does-not-resize", "status": "pass"},
 		{"id": "bug/widget-left-and-top-keep-the-size", "status": "known_failure", "note": "upstream bug: the 6 px frame is added on every resize"},
 		{"id": "widget/resize-right-and-left", "status": "pass"}
 	]

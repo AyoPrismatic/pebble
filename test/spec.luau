@@ -695,7 +695,7 @@ local function resizing(run)
 	end)
 end
 
-known("bug/widget-press-inside-does-not-resize", "upstream bug: the inset is subtracted from the wrong variable", resizing(function(frame, move, press, release)
+test("bug/widget-press-inside-does-not-resize", resizing(function(frame, move, press, release)
 	local size = frame.Size
 	steps(1)
 	move(Vector2.new(250, 200 + size.Y.Offset - 20))

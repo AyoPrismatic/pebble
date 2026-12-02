@@ -100,8 +100,6 @@ return function(props: props)
 	local display_order = source(HIGHEST_DISPLAY_ORDER + 1)
 	HIGHEST_DISPLAY_ORDER += 1
 
-	local mouse_inside = source(false)
-
 	local top: Vector2
 	local bottom: Vector2
 
@@ -202,33 +200,6 @@ return function(props: props)
 			Active = true,
 
 			BackgroundColor3 = theme.bg[0],
-
-			MouseMoved = function()
-				if resizing() then return end
-
-				local mposition = UserInputService:GetMouseLocation()
-				local top_inset, bottom_inset = GuiService:GetGuiInset()
-				position += - top_inset - bottom_inset
-				local x, y = mposition.X, mposition.Y
-				x -= absolute_position().X
-				y -= absolute_position().Y
-
-				can_resize_top(y < RESIZE_RANGE)
-				can_resize_left(x < RESIZE_RANGE)
-				can_resize_bottom(y > (absolute_size().Y - RESIZE_RANGE))
-				can_resize_right(x > (absolute_size().X - RESIZE_RANGE))
-			end,
-
-			MouseEnter = function()
-				mouse_inside(true)
-			end,
-
-			MouseLeave = function()
-				if resizing() then return end
-				if RunService:IsRunning() == false then return end
-
-				mouse_inside(false)
-			end,
 
 			changed("AbsolutePosition", absolute_position),
 			changed("AbsoluteSize", absolute_size),
