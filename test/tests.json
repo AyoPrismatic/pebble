@@ -1,7 +1,7 @@
 {
-	"passed": 51,
+	"passed": 52,
 	"failed": 0,
-	"known_failures": 2,
+	"known_failures": 1,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -43,7 +43,7 @@
 		{"id": "virtualscroller/window-3", "status": "pass"},
 		{"id": "virtualscroller/window-4", "status": "pass"},
 		{"id": "virtualscroller/window-5", "status": "pass"},
-		{"id": "bug/virtualscroller-parks-unused-rows", "status": "known_failure", "note": "upstream bug: the position for index -1 is computed but not returned"},
+		{"id": "bug/virtualscroller-parks-unused-rows", "status": "pass"},
 		{"id": "bug/virtualscroller-shrink-count", "status": "pass"},
 		{"id": "bug/delay-stops-after-it-fired", "status": "pass"},
 		{"id": "bug/portal-inherits-the-layout-at-once", "status": "known_failure", "note": "upstream bug: size and position are only read after the next change"},

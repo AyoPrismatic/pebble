@@ -153,7 +153,7 @@ return function(props: props)
 				AutoLocalize = false,
 
 				Position = function()
-					if index() == -1 then UDim2.fromOffset(0, -1000) end
+					if index() == -1 then return UDim2.fromOffset(0, -1000) end
 					return UDim2.fromOffset(
 						0,
 						(item_size + separator_size) * (index() - 1)

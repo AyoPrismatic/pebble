@@ -373,7 +373,7 @@ local function scroller(max_items)
 	})
 end
 
-known("bug/virtualscroller-parks-unused-rows", "upstream bug: the position for index -1 is computed but not returned", scoped(function()
+test("bug/virtualscroller-parks-unused-rows", scoped(function()
 	local max_items = vide.source(100)
 	local frame = scroller(max_items)
 	max_items(2)
