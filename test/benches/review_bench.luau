@@ -9,7 +9,11 @@ local H = require("../harness")
 local roblox = H.reflect()
 local Vector2, UDim2 = roblox.Vector2, roblox.UDim2
 H.env.server, H.env.client = false, true
-H.service("UserInputService", { "InputBegan", "InputChanged", "InputEnded" }, {})
+H.service("UserInputService", { "InputBegan", "InputChanged", "InputEnded" }, {
+	GetMouseLocation = function()
+		return Vector2.new(100, 100)
+	end,
+})
 H.service("GuiService", nil, {
 	GetGuiInset = function()
 		return Vector2.zero, Vector2.zero
@@ -81,6 +85,48 @@ H.bench(base, now, {
 				settings.background({ l = 0.2 + i / 100, c = 0.01, h = 0.6, color = old.color })
 			end
 			settings.background(old)
+			destroy()
+		end,
+	},
+	{
+		"bargraph: 60 bars, 20 new value lists",
+		function(impl)
+			local values = impl.vide.source({})
+			local list = {}
+			for i = 1, 60 do
+				list[i] = i
+			end
+			values(list)
+			local destroy = impl.vide.root(function()
+				impl.pebble.bargraph({ values = values })
+			end)
+			return { values = values, list = list, destroy = destroy }
+		end,
+		function(_, state)
+			for i = 1, 20 do
+				state.list[i] = i + 100
+				state.values(state.list)
+			end
+			state.destroy()
+		end,
+	},
+	{
+		"idle tablesheet, 5000 frames",
+		function(impl)
+			return impl.vide.root(function()
+				impl.pebble.tablesheet({
+					columns = impl.vide.source({ { "a", "1" }, { "b", "2" } }),
+					read_value = function()
+						return "x"
+					end,
+				})
+			end)
+		end,
+		function(_, destroy)
+			local heartbeat = H.services.RunService.Heartbeat
+			for _ = 1, 5000 do
+				H.fire(heartbeat, 1 / 60)
+			end
 			destroy()
 		end,
 	},
