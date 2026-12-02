@@ -90,7 +90,8 @@ local function compute_bg(depth: Depth)
     end
 
     return function(raw: boolean)
-        local c = if raw then get() else get().color
+        -- effects pass their previous value, only true asks for the raw one
+        local c = if raw == true then get() else get().color
         return c
     end :: ((true) -> typeof(oklch {}) ) & (false?) -> Color3
 end
@@ -121,7 +122,7 @@ local function compute_acc(depth: Depth)
     end
 
     return function(raw: boolean)
-        local c = if raw then get() else get().color
+        local c = if raw == true then get() else get().color
         return c
     end :: ((true) -> typeof(oklch {}) ) & (false?) -> Color3
 end

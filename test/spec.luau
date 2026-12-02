@@ -623,7 +623,7 @@ known("bug/virtualscroller-keeps-all-children", "upstream bug: unpack(props) is 
 	eq(frame:FindFirstChild("two") ~= nil, true)
 end))
 
-known("bug/theme-colours-work-in-derive", "upstream bug: the previous value is taken for the raw flag", scoped(function()
+test("bug/theme-colours-work-in-derive", scoped(function()
 	for _, shades in { pebble.theme.bg, pebble.theme.acc } do
 		local color = vide.derive(shades[2])
 		eq(typeof(color()), "Color3")
