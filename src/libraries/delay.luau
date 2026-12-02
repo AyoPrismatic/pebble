@@ -13,12 +13,14 @@ return function<T>(delay: number, input: () -> T): () -> T
 			local v = input()
 			local t = delay
 
-			cleanup(RunService.Heartbeat:Connect(function(dt)
+			local connection: RBXScriptConnection
+			connection = RunService.Heartbeat:Connect(function(dt)
 				t -= dt
 				if t > 0 then return end
+				connection:Disconnect()
 				output(v)
-			
-			end))
+			end)
+			cleanup(connection)
 
 	end)
 

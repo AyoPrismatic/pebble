@@ -1,7 +1,7 @@
 {
-	"passed": 43,
+	"passed": 44,
 	"failed": 0,
-	"known_failures": 10,
+	"known_failures": 9,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -45,7 +45,7 @@
 		{"id": "virtualscroller/window-5", "status": "pass"},
 		{"id": "bug/virtualscroller-parks-unused-rows", "status": "known_failure", "note": "upstream bug: the position for index -1 is computed but not returned"},
 		{"id": "bug/virtualscroller-shrink-count", "status": "pass"},
-		{"id": "bug/delay-stops-after-it-fired", "status": "known_failure", "note": "upstream bug: the Heartbeat connection stays and writes the output every frame"},
+		{"id": "bug/delay-stops-after-it-fired", "status": "pass"},
 		{"id": "bug/portal-inherits-the-layout-at-once", "status": "known_failure", "note": "upstream bug: size and position are only read after the next change"},
 		{"id": "bug/linegraph-single-value", "status": "known_failure", "note": "upstream bug: one value divides by zero, the point is NaN"},
 		{"id": "bug/bargraph-all-zero", "status": "known_failure", "note": "upstream bug: 0 / 0, the bars get a NaN size"},

@@ -394,7 +394,7 @@ test("bug/virtualscroller-shrink-count", scoped(function()
 	eq(#rows(frame), 14)
 end))
 
-known("bug/delay-stops-after-it-fired", "upstream bug: the Heartbeat connection stays and writes the output every frame", function()
+test("bug/delay-stops-after-it-fired", function()
 	local before, runs, output = connections(), 0, nil
 	local destroy = vide.root(function()
 		local input = vide.source({ 1 })
