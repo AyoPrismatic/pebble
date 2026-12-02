@@ -145,11 +145,14 @@ return function(props: ResizeableBar)
                 x -= absolute_position().X
                 local absolute_size = absolute_size()
                 local nearest = -1
+                local nearest_distance = MAX_PIXELS_OFFSET
                 for i, location in splits() do
                     local absolute_x = absolute_size.X * location()
-                    if math.abs(x - absolute_x) > MAX_PIXELS_OFFSET then continue end
-    
+                    local distance = math.abs(x - absolute_x)
+                    if distance > nearest_distance then continue end
+
                     nearest = i
+                    nearest_distance = distance
                 end
     
                 down = nearest ~= -1

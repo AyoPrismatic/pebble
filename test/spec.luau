@@ -557,7 +557,7 @@ test("bug/snapping-without-floating-keeps-the-dock", scoped(function()
 	eq(other(), false)
 end))
 
-known("bug/resizeable-bar-moves-the-nearest-split", "upstream bug: it takes the last split in range, not the nearest", scoped(function()
+test("bug/resizeable-bar-moves-the-nearest-split", scoped(function()
 	local splits = vide.source({})
 	local bar = H.require(source.components.display.resizeable_bar)({
 		meaning = vide.source({ "a", "b", "c", "d" }),
