@@ -428,7 +428,7 @@ known("bug/portal-inherits-the-layout-at-once", "upstream bug: size and position
 	target:Destroy()
 end))
 
-known("bug/linegraph-single-value", "upstream bug: one value divides by zero, the point is NaN", scoped(function()
+test("bug/linegraph-single-value", scoped(function()
 	local graph = pebble.linegraph({ values = vide.source({ 50 }) })
 	local point = H.data[graph:FindFirstChildOfClass("Path2D")].points[1].Position
 	eq(point.X.Scale, 0)

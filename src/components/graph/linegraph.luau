@@ -34,14 +34,15 @@ return function(props: props)
 		local total = #props.values()
 		local max = read(props.max) or 100
 		local min = read(props.min) or 0
-		local diff = math.abs(max - min)
+		local diff = if max == min then 1 else math.abs(max - min)
+		local last = math.max(total - 1, 1)
 
 		for index, value in props.values() do
 			table.insert(
 				points,
 				Path2DControlPoint.new(
 					UDim2.fromScale(
-						(index - 1) / (total - 1), 1 - (value - min) / diff
+						(index - 1) / last, 1 - (value - min) / diff
 					)
 				)
 			)
