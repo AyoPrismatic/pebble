@@ -69,28 +69,29 @@ return function(props: props)
 		local top_inset, bottom_inset = GuiService:GetGuiInset()
 		mposition += - top_inset - bottom_inset
 
-		if MIN_SIZE.X ~= absolute_size().X or not resizing() then x(mposition.X) end
-		if MIN_SIZE.Y ~= absolute_size().Y or not resizing() then y(mposition.Y) end
+		local absolute_size = absolute_size()
+		local resizing = resizing()
+		if not resizing or MIN_SIZE.X ~= absolute_size.X then x(mposition.X) end
+		if not resizing or MIN_SIZE.Y ~= absolute_size.Y then y(mposition.Y) end
 	end))
 
 	cleanup(RunService.RenderStepped:Connect(function()
+		if resizing() then return end
+
 		local mposition = UserInputService:GetMouseLocation()
 		local top_inset, bottom_inset = GuiService:GetGuiInset()
 		mposition += - top_inset - bottom_inset
 		local x, y = mposition.X, mposition.Y
 
-		if resizing() then return end
-
-		local left = absolute_position().X
-		local top = absolute_position().Y
-		local right = left + absolute_size().X
-		local bottom = top + absolute_size().Y
-
-		local topleft = absolute_position() - Vector2.new(RESIZE_RANGE, RESIZE_RANGE)
-		local bottomright = absolute_position() + absolute_size() + Vector2.new(RESIZE_RANGE, RESIZE_RANGE)
+		local absolute_position, absolute_size = absolute_position(), absolute_size()
+		local left = absolute_position.X
+		local top = absolute_position.Y
+		local right = left + absolute_size.X
+		local bottom = top + absolute_size.Y
 
 		-- perform AABB to check if the cursor is in range
-		local within_bounds = x > topleft.X and y > topleft.Y and x < bottomright.X and y < bottomright.Y
+		local within_bounds = x > left - RESIZE_RANGE and y > top - RESIZE_RANGE
+			and x < right + RESIZE_RANGE and y < bottom + RESIZE_RANGE
 
 		can_resize_top(y > top - RESIZE_RANGE and y < top and within_bounds)
 		can_resize_left(x < left + RESIZE_RANGE and x > left - RESIZE_RANGE and within_bounds)
