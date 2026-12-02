@@ -1,13 +1,13 @@
 --!nocheck
 -- A/B bench, medians: BASE=<directory with another copy of src> vs src. From the repo root
 -- after `wally install`: `BASE=<dir> lune run test/benches/review_bench [case filter]`.
--- Both copies use the same installed Vide. Instances are fakes with reflection lookups, which
--- cost about as much as the engine's property writes, so shares are only indicative.
+-- Both copies use the same installed Vide. Instances are fakes, much cheaper than the engine's,
+-- so the shares are those of the Luau side.
 
 local process = require("@lune/process")
 local H = require("../harness")
 local roblox = H.reflect()
-local Vector2, UDim2 = roblox.Vector2, roblox.UDim2
+local Vector2, UDim2, UDim = roblox.Vector2, roblox.UDim2, roblox.UDim
 H.env.server, H.env.client = false, true
 H.service("UserInputService", { "InputBegan", "InputChanged", "InputEnded" }, {
 	GetMouseLocation = function()
@@ -47,6 +47,23 @@ local function mounted(count, component)
 	end
 end
 local function none() end
+local function tablesheet(impl)
+	local columns = {}
+	for column = 1, 5 do
+		columns[column] = {}
+		for row = 1, 50 do
+			columns[column][row] = `{column}:{row}`
+		end
+	end
+	local sheet = impl.pebble.tablesheet({
+		columns = impl.vide.source(columns),
+		read_value = function(column, row)
+			return columns[column][row]
+		end,
+	})
+	sheet:FindFirstChildWhichIsA("ScrollingFrame").AbsoluteSize = Vector2.new(400, 320)
+	return sheet
+end
 
 H.bench(base, now, {
 	{
@@ -60,15 +77,64 @@ H.bench(base, now, {
 			end
 		end,
 	},
-	{ "mount 50 typography", none, mounted(50, function(impl, i)
+	{ "mount 300 typography", none, mounted(300, function(impl, i)
 		impl.pebble.typography({ text = `label {i}` })
 	end) },
-	{ "mount 30 buttons", none, mounted(30, function(impl, i)
+	{ "mount 200 buttons", none, mounted(200, function(impl, i)
 		impl.pebble.button({ text = `button {i}` })
 	end) },
-	{ "mount 30 panes", none, mounted(30, function(impl, i)
+	{ "mount 200 panes", none, mounted(200, function(impl, i)
 		impl.pebble.pane({ name = `pane {i}` })
 	end) },
+	{ "mount 100 rounded frames", none, mounted(100, function(impl)
+		impl.pebble.rounded_frame({ color = impl.pebble.theme.bg[3], topleft = UDim.new(0, 4) })
+	end) },
+	{ "mount 20 selects", none, mounted(20, function(impl)
+		impl.pebble.select({ selected = impl.vide.source(1), options = { "a", "b", "c" } })
+	end) },
+	{ "mount 20 widgets", none, mounted(20, function(impl)
+		impl.pebble.widget({ title = "a", subtitle = "b", bind_to_close = none })
+	end) },
+	{ "mount 5 tablesheets", none, mounted(5, tablesheet) },
+	{
+		"5 idle widgets, 1000 frames",
+		function(impl)
+			return impl.vide.root(function()
+				for _ = 1, 5 do
+					impl.pebble.widget({ title = "a" })
+				end
+			end)
+		end,
+		function(_, destroy)
+			local events = H.data[H.services.RunService].events
+			for _ = 1, 1000 do
+				H.fire(events.RenderStepped, 1 / 60)
+				H.fire(events.Heartbeat, 1 / 60)
+			end
+			destroy()
+		end,
+	},
+	{
+		"hover 100 buttons, 30 steps",
+		function(impl)
+			local list = {}
+			local destroy = impl.vide.root(function()
+				for i = 1, 100 do
+					list[i] = impl.pebble.button({ text = "a" })
+				end
+			end)
+			return { list = list, destroy = destroy }
+		end,
+		function(impl, state)
+			for _, button in state.list do
+				button.GuiState = roblox.Enum.GuiState.Hover
+			end
+			for _ = 1, 30 do
+				impl.vide.step(1 / 60)
+			end
+			state.destroy()
+		end,
+	},
 	{
 		"change the theme, 100 labels",
 		function(impl)
