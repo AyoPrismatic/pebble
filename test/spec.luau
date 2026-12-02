@@ -62,6 +62,9 @@ H.globals.Path2DControlPoint = {
 		return H.setType({ Position = position, LeftTangent = left, RightTangent = right }, "Path2DControlPoint")
 	end,
 }
+function H.methods:GetGuiObjectsAtPosition()
+	return {}
+end
 function H.methods:SetControlPoints(points)
 	H.data[self].points = points
 end
@@ -72,6 +75,7 @@ local vide = H.require(packages.vide)
 local pebble = H.require(source)
 
 vide.step(0) -- disconnects Vide's own Heartbeat connection, the tests step it themselves
+vide.strict = process.env.STRICT ~= nil -- STRICT=1 runs everything in Vide's strict mode
 
 local function screen()
 	return H.instance("ScreenGui", "Screen", H.services.CoreGui)
@@ -407,7 +411,9 @@ test("bug/delay-stops-after-it-fired", function()
 	end)
 	steps(20)
 	eq(output()[1], 2)
-	eq(runs, 2)
+	local settled = runs
+	steps(20)
+	eq(runs, settled)
 	eq(connections(), before)
 	destroy()
 end)
@@ -593,6 +599,142 @@ test("bug/button-has-its-stroke-and-corner", scoped(function()
 	local plain = pebble.button({ text = "a", stroke = false, corner = false })
 	eq(plain:FindFirstChildOfClass("UIStroke"), nil)
 	eq(plain:FindFirstChildOfClass("UICorner"), nil)
+end))
+
+local function label(name)
+	return vide.create("TextLabel")({ Name = name })
+end
+
+known("bug/accordion-keeps-all-children", "upstream bug: unpack(props) is not last, only the first child survives", scoped(function()
+	local accordion = pebble.accordion({ text = "a", expanded = vide.source(true), set_expanded = function() end, label("one"), label("two") })
+	eq(accordion:FindFirstChild("one", true) ~= nil, true)
+	eq(accordion:FindFirstChild("two", true) ~= nil, true)
+end))
+
+known("bug/widget-keeps-all-children", "upstream bug: unpack(props) is not last, only the first child survives", scoped(function()
+	local widget = pebble.widget({ title = "a", label("one"), label("two") })
+	eq(widget:FindFirstChild("one", true) ~= nil, true)
+	eq(widget:FindFirstChild("two", true) ~= nil, true)
+end))
+
+known("bug/virtualscroller-keeps-all-children", "upstream bug: unpack(props) is not last, only the first child survives", scoped(function()
+	local frame = pebble.virtualscroller({ item = label, item_size = 20, label("one"), label("two") })
+	eq(frame:FindFirstChild("one") ~= nil, true)
+	eq(frame:FindFirstChild("two") ~= nil, true)
+end))
+
+known("bug/theme-colours-work-in-derive", "upstream bug: the previous value is taken for the raw flag", scoped(function()
+	for _, shades in { pebble.theme.bg, pebble.theme.acc } do
+		local color = vide.derive(shades[2])
+		eq(typeof(color()), "Color3")
+		local settings = pebble.theme.settings
+		local old, old_accent = settings.background(), settings.accent()
+		settings.background({ l = 0.5, c = 0.01, h = 0.6, color = old.color })
+		settings.accent({ l = 0.5, c = 0.01, h = 0.6, color = old.color })
+		eq(typeof(color()), "Color3")
+		settings.background(old)
+		settings.accent(old_accent)
+	end
+end))
+
+known("bug/resizeable-bar-extra-base-splits", "upstream bug: more base splits than columns call nil", scoped(function()
+	local splits = vide.source({})
+	H.require(source.components.display.resizeable_bar)({
+		meaning = vide.source({ "a", "b" }),
+		sizes = vide.source({}),
+		splits = splits,
+		base_splits = { 0.3, 0.6 },
+	})
+	eq(splits()[1](), 0.3)
+end))
+
+known("bug/select-out-of-range", "upstream bug: Text and Name become nil", scoped(function()
+	local selected = vide.source(1)
+	local field = pebble.select({ selected = selected, options = { "a", "b" } })
+	eq(field.Name, "a")
+	selected(3)
+	eq(field.Name, "")
+	eq(field:FindFirstChildOfClass("TextLabel").Text, "")
+end))
+
+-- A widget of 156x156 with its frame at (200, 200), the mouse is at (mouse.X, mouse.Y) without inset.
+local function resizing(run)
+	return scoped(function()
+		local mouse = Vector2.new(100, 100)
+		local methods = H.data[H.services.UserInputService].methods
+		local old = methods.GetMouseLocation
+		methods.GetMouseLocation = function()
+			return mouse + Vector2.new(0, 36)
+		end
+		local widget = pebble.widget({ title = "a", position = Vector2.new(200, 200) })
+		widget.Parent = screen()
+		local frame = widget:FindFirstChildOfClass("Frame")
+		local function layout()
+			frame.AbsolutePosition = Vector2.new(frame.Position.X.Offset, frame.Position.Y.Offset)
+			frame.AbsoluteSize = Vector2.new(frame.Size.X.Offset, frame.Size.Y.Offset)
+		end
+		local input = H.services.UserInputService
+		local function event(name, kind)
+			H.fire(input[name], { UserInputType = Enum.UserInputType[kind], Position = roblox.Vector3.new(mouse.X, mouse.Y, 0) })
+			layout()
+		end
+		layout()
+		local ok, message = pcall(run, frame, function(position)
+			mouse = position
+			H.fire(frame.MouseMoved, position.X, position.Y)
+			event("InputChanged", "MouseMovement")
+		end, function()
+			event("InputBegan", "MouseButton1")
+		end, function()
+			event("InputEnded", "MouseButton1")
+		end)
+		methods.GetMouseLocation = old
+		if not ok then
+			error(message, 0)
+		end
+	end)
+end
+
+known("bug/widget-press-inside-does-not-resize", "upstream bug: the inset is subtracted from the wrong variable", resizing(function(frame, move, press, release)
+	local size = frame.Size
+	steps(1)
+	move(Vector2.new(250, 200 + size.Y.Offset - 20))
+	press()
+	move(Vector2.new(250, 200 + size.Y.Offset + 100))
+	release()
+	eq(frame.Size, size)
+end))
+
+known("bug/widget-left-and-top-keep-the-size", "upstream bug: the 6 px frame is added on every resize", resizing(function(frame, move, press, release)
+	local size, position = frame.Size, frame.Position
+	for _ = 1, 3 do
+		move(Vector2.new(200, 199))
+		steps(1)
+		press()
+		move(Vector2.new(200, 200))
+		release()
+	end
+	eq(frame.Size, size)
+	eq(frame.Position, position)
+end))
+
+test("widget/resize-right-and-left", resizing(function(frame, move, press, release)
+	local size = frame.Size
+	move(Vector2.new(200 + size.X.Offset, 250))
+	steps(1)
+	press()
+	move(Vector2.new(200 + size.X.Offset + 50, 250))
+	release()
+	eq(frame.Size.X.Offset, size.X.Offset + 56)
+	eq(frame.Size.Y, size.Y)
+	eq(frame.Position.X.Offset, 200)
+	local right = 200 + frame.Size.X.Offset
+	move(Vector2.new(200, 250))
+	steps(1)
+	press()
+	move(Vector2.new(right, 250))
+	release()
+	eq(frame.Size.X.Offset, 106, "minimum size")
 end))
 
 H.finish("test/tests.json")

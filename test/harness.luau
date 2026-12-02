@@ -65,6 +65,12 @@ function H.step(dt: number?)
 	dt = dt or 1 / 60
 	flush() -- deferred work drains before the next frame starts
 	S.now += dt
+	if H.env.client then
+		local render = H.data[H.services.RunService].events.RenderStepped
+		if render then
+			H.fire(render, dt)
+		end
+	end
 	local due = {}
 	for i = #S.timers, 1, -1 do
 		if S.timers[i].at <= S.now then
@@ -251,7 +257,8 @@ H.data = data
 -- Off by default. H.reflect() turns on Lune's reflection database: every real class, its
 -- default property values, and errors for properties that don't exist.
 local reflection
-local function reflected(class, property)
+local lookups = {} -- [class][property] = { default, exists }, the database is slow
+local function lookup(class, property)
 	local name = class
 	while name do
 		local info = reflection:GetClass(name)
@@ -268,6 +275,15 @@ local function reflected(class, property)
 		name = info.Superclass
 	end
 	return nil, false
+end
+
+local function reflected(class, property)
+	local known = lookups[class] or {}
+	lookups[class] = known
+	if not known[property] then
+		known[property] = { lookup(class, property) }
+	end
+	return known[property][1], known[property][2]
 end
 
 local function superOf(class)
@@ -747,7 +763,15 @@ H.service("Workspace")
 -- Real classes and datatypes (Vector3, UDim2, Enum, ...) as globals of the loaded modules.
 function H.reflect()
 	local roblox = require("@lune/roblox")
-	reflection = roblox.getReflectionDatabase()
+	local database, classInfo = roblox.getReflectionDatabase(), {}
+	reflection = {
+		GetClass = function(_, class)
+			if classInfo[class] == nil then
+				classInfo[class] = database:GetClass(class) or false
+			end
+			return classInfo[class] or nil
+		end,
+	}
 	for name, value in roblox do
 		if name ~= "Instance" and type(value) ~= "function" then
 			H.globals[name] = value
