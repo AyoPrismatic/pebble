@@ -1,5 +1,6 @@
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
 local anim = require(script.Parent.Parent.Parent.util.anim)
+local fixed = require(script.Parent.Parent.Parent.util.fixed)
 local theme = require(script.Parent.Parent.Parent.util.theme)
 local typography = require(script.Parent.Parent.display.typography)
 local padding = require(script.Parent.Parent.util.padding)
@@ -39,6 +40,16 @@ type props = {
     [number]: any
 
 }
+
+--- shows the instance unless the option is false, a fixed option needs no effects
+local function optional(option: can<boolean>?, build: () -> Instance): any
+    if type(option) == "function" then
+        return show(function()
+            return option() ~= false
+        end, build)
+    end
+    return if option ~= false then build() else nil
+end
 
 return function(props: props)
 
@@ -84,9 +95,9 @@ return function(props: props)
         AnchorPoint = props.anchorpoint,
         AutomaticSize = props.automaticsize,
 
-        Interactable = function()
-            return not read(props.disabled) 
-        end,
+        Interactable = fixed(function()
+            return not read(props.disabled)
+        end, props.disabled),
 
         BackgroundColor3 = anim(bg),
 
@@ -109,9 +120,9 @@ return function(props: props)
             accent = props.accent,
             disabled = props.disabled,
 
-            visible = function()
+            visible = fixed(function()
                 return read(props.text) ~= ""
-            end,
+            end, props.text),
 
             code = props.code,
 
@@ -121,31 +132,21 @@ return function(props: props)
 
         },
 
-        show(
-            function()
-                return read(props.stroke) ~= false
-            end,
-            function()
-                return create "UIStroke" {
-                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                    
-                    Color = anim(stroke),
-                    Thickness = 1,
-                    Enabled = props.stroke
-                }
-            end
-        ),
+        optional(props.stroke, function()
+            return create "UIStroke" {
+                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 
-        show(
-            function()
-                return read(props.corner) ~= false
-            end,
-            function()
-                return create "UICorner" {
-                    CornerRadius = UDim.new(0,4)
-                }
-            end
-        ),
+                Color = anim(stroke),
+                Thickness = 1,
+                Enabled = props.stroke
+            }
+        end),
+
+        optional(props.corner, function()
+            return create "UICorner" {
+                CornerRadius = UDim.new(0,4)
+            }
+        end),
 
         padding {
             x = UDim.new(0, 8),
