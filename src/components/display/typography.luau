@@ -1,5 +1,6 @@
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
 local anim = require(script.Parent.Parent.Parent.util.anim)
+local fixed = require(script.Parent.Parent.Parent.util.fixed)
 local theme = require(script.Parent.Parent.Parent.util.theme)
 
 local create = vide.create
@@ -67,15 +68,15 @@ return function(props: props)
 
 		Text = props.text,
 
-		TextSize = props.textsize or function()
+		TextSize = props.textsize or fixed(function()
 			return if read(props.header) then theme.header else theme.body
-		end,
+		end, props.header),
 		TextWrapped = props.wrapped,
-		FontFace = function()
+		FontFace = fixed(function()
 			return if read(props.header) then
 				Font.new(font().Family, Enum.FontWeight.Bold)
 			else font()
-		end,
+		end, props.header, props.code),
 		TextColor3 = anim(fg),
 
 		Visible = props.visible,
