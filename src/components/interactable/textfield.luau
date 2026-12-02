@@ -95,7 +95,7 @@ return function(props: props)
         end,
 
         Interactable = function()
-            return not props.disabled 
+            return not read(props.disabled)
         end,
 
         BackgroundColor3 = anim(bg),

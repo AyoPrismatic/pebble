@@ -573,7 +573,7 @@ test("bug/resizeable-bar-moves-the-nearest-split", scoped(function()
 	eq(splits()[1]() > 0.25, true)
 end))
 
-known("bug/textfield-reactive-disabled", "upstream bug: a disabled source always turns the field off", scoped(function()
+test("bug/textfield-reactive-disabled", scoped(function()
 	local disabled = vide.source(false)
 	local field = pebble.textfield({ disabled = disabled })
 	eq(field.Interactable, true)

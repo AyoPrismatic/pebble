@@ -1,7 +1,7 @@
 {
-	"passed": 50,
+	"passed": 51,
 	"failed": 0,
-	"known_failures": 3,
+	"known_failures": 2,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -55,6 +55,6 @@
 		{"id": "bug/snapping-destroyed-widget-frees-the-dock", "status": "pass"},
 		{"id": "bug/snapping-without-floating-keeps-the-dock", "status": "pass"},
 		{"id": "bug/resizeable-bar-moves-the-nearest-split", "status": "pass"},
-		{"id": "bug/textfield-reactive-disabled", "status": "known_failure", "note": "upstream bug: a disabled source always turns the field off"}
+		{"id": "bug/textfield-reactive-disabled", "status": "pass"}
 	]
 }
