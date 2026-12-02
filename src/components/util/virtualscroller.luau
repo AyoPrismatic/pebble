@@ -46,6 +46,8 @@ return function(props: props)
 
 	local OVERFLOW = 4
 
+	local last_required, last_min, last_max, last_items
+
 	effect(function()
 		local absolute_size = absolute_size()
 		local canvas_position = canvas_position()
@@ -61,6 +63,13 @@ return function(props: props)
 		if props.max_items then
 			max_items = props.max_items()
 		end
+
+		if
+			total_required == last_required
+			and min_index == last_min
+			and max_index == last_max
+			and max_items == last_items
+		then return end
 
 		batch(function()
 			untrack(function()
@@ -123,6 +132,7 @@ return function(props: props)
 			end)
 		end)
 
+		last_required, last_min, last_max, last_items = total_required, min_index, max_index, max_items
 	end)
 
 	return scroll_frame {
