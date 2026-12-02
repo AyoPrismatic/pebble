@@ -74,7 +74,7 @@ vide.mount(function()
 		},
 	}
 
-end, Players.LocalPlayer.PlayerGui)
+end, Players.LocalPlayer:WaitForChild("PlayerGui"))
 
 return function(props: props)
 	local min_size = Vector2.new(100, 100):Max(props.min_size or Vector2.zero)
