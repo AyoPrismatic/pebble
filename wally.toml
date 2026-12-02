@@ -1,6 +1,6 @@
 [package]
 name = "ayoprismatic/pebble"
-description = "AI-improved fork of Pebble (alicesaidhi/pebble), UI components for Vide. Changes were made with AI assistance; not affiliated with or endorsed by the upstream author."
+description = "AI-improved fork of Pebble (alicesaidhi/pebble). Changes were made with AI assistance; not affiliated with or endorsed by the upstream author."
 version = "1.0.0"
 license = "MIT"
 authors = ["alicesaidhi (original Pebble)", "AyoPrismatic (fork, AI-assisted improvements)"]
