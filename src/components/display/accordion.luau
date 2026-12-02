@@ -109,9 +109,9 @@ return function(props: props)
 				Size = UDim2.fromScale(1, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 
-				unpack(props),
+				changed("AbsoluteSize", container_size),
 
-				changed("AbsoluteSize", container_size)
+				unpack(props)
 			}
 
 		}

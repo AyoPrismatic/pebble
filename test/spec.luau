@@ -605,7 +605,7 @@ local function label(name)
 	return vide.create("TextLabel")({ Name = name })
 end
 
-known("bug/accordion-keeps-all-children", "upstream bug: unpack(props) is not last, only the first child survives", scoped(function()
+test("bug/accordion-keeps-all-children", scoped(function()
 	local accordion = pebble.accordion({ text = "a", expanded = vide.source(true), set_expanded = function() end, label("one"), label("two") })
 	eq(accordion:FindFirstChild("one", true) ~= nil, true)
 	eq(accordion:FindFirstChild("two", true) ~= nil, true)
