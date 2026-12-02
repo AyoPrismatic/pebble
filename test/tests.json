@@ -1,7 +1,7 @@
 {
 	"passed": 53,
 	"failed": 0,
-	"known_failures": 0,
+	"known_failures": 1,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -55,6 +55,7 @@
 		{"id": "bug/snapping-destroyed-widget-frees-the-dock", "status": "pass"},
 		{"id": "bug/snapping-without-floating-keeps-the-dock", "status": "pass"},
 		{"id": "bug/resizeable-bar-moves-the-nearest-split", "status": "pass"},
-		{"id": "bug/textfield-reactive-disabled", "status": "pass"}
+		{"id": "bug/textfield-reactive-disabled", "status": "pass"},
+		{"id": "bug/button-has-its-stroke-and-corner", "status": "known_failure", "note": "upstream regression since Vide 0.4: show() passes arguments, which overwrites the source that holds the instance"}
 	]
 }
