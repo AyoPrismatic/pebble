@@ -581,7 +581,7 @@ test("bug/textfield-reactive-disabled", scoped(function()
 	eq(field.Interactable, false)
 end))
 
-known("bug/button-has-its-stroke-and-corner", "upstream regression since Vide 0.4: show() passes arguments, which overwrites the source that holds the instance", scoped(function()
+test("bug/button-has-its-stroke-and-corner", scoped(function()
 	local stroke = vide.source(true)
 	local button = pebble.button({ text = "a", stroke = stroke })
 	eq(button:FindFirstChildOfClass("UICorner") ~= nil, true)

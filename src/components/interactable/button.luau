@@ -125,26 +125,26 @@ return function(props: props)
             function()
                 return read(props.stroke) ~= false
             end,
-            source(
-                create "UIStroke" {
+            function()
+                return create "UIStroke" {
                     ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
                     
                     Color = anim(stroke),
                     Thickness = 1,
                     Enabled = props.stroke
                 }
-            )
+            end
         ),
 
         show(
             function()
                 return read(props.corner) ~= false
             end,
-            source(
-                create "UICorner" {
+            function()
+                return create "UICorner" {
                     CornerRadius = UDim.new(0,4)
                 }
-            )
+            end
         ),
 
         padding {
