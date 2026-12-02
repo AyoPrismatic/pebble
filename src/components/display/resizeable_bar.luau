@@ -164,10 +164,8 @@ return function(props: ResizeableBar)
             end,
 
             cleanup(RunService.Heartbeat:Connect(function()
-                local x = UserInputService:GetMouseLocation().X
-    
-                x -= absolute_position().X
                 if down == false then return end
+                local x = UserInputService:GetMouseLocation().X - absolute_position().X
                 down = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) == true
     
                 local relative = x / absolute_size().X
