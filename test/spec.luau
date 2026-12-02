@@ -705,7 +705,7 @@ test("bug/widget-press-inside-does-not-resize", resizing(function(frame, move, p
 	eq(frame.Size, size)
 end))
 
-known("bug/widget-left-and-top-keep-the-size", "upstream bug: the 6 px frame is added on every resize", resizing(function(frame, move, press, release)
+test("bug/widget-left-and-top-keep-the-size", resizing(function(frame, move, press, release)
 	local size, position = frame.Size, frame.Position
 	for _ = 1, 3 do
 		move(Vector2.new(200, 199))

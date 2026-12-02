@@ -140,7 +140,7 @@ return function(props: props)
 		if not dragging() then resizing(true) end
 
 		top = absolute_position()
-		bottom = absolute_position() + absolute_size()
+		bottom = absolute_position() + absolute_size() - Vector2.new(6, 6) -- the frame is 6 px larger than x_size and y_size
 
 		local player_gui
 		if Players.LocalPlayer and RunService:IsRunning() then
