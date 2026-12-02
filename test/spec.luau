@@ -435,7 +435,7 @@ test("bug/linegraph-single-value", scoped(function()
 	eq(point.Y.Scale, 0.5)
 end))
 
-known("bug/bargraph-all-zero", "upstream bug: 0 / 0, the bars get a NaN size", scoped(function()
+test("bug/bargraph-all-zero", scoped(function()
 	local graph = pebble.bargraph({ values = vide.source({ 0, 0 }) })
 	for _, bar in graph:GetChildren() do
 		eq(bar.Size.Y.Scale, 0)

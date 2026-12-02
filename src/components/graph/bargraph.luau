@@ -48,9 +48,10 @@ return function(props: props)
 					return UDim2.fromScale((index - 1) / total(), 1)
 				end,
 				Size = function()
+					local max = read(max)
 					return UDim2.fromScale(
 						1/total(),
-						value() / read(max)
+						if max == 0 then 0 else value() / max
 					)
 				end,
 				AnchorPoint = Vector2.new(0, 1),
