@@ -19,6 +19,15 @@ local function oklch(t: {number})
     }
 end
 
+--- oklch that keeps its last result, every component reads the same few colors
+local function cached_oklch()
+    local last = oklch {0, 0, 0}
+    return function(l: number, c: number, h: number)
+        if last.l ~= l or last.c ~= c or last.h ~= h then last = oklch {l, c, h} end
+        return last
+    end
+end
+
 local background = source(oklch {0.2012, 0.01, 0.6}) -- note: for light mode change this to 0.9012 from 0.3012
 local accent = source(oklch {0.52, 0.21, 0.71}) -- note: for light mode change this to 0.62 from 0.52
 
@@ -55,15 +64,16 @@ type ColorPalette = {
 }
 
 local function compute_bg(depth: Depth)
+    local oklch = cached_oklch()
     local function get()
         local bg = background()
         -- print(bg.l + 0.01 * depth, depth, bg.c, bg.h)
 
-        return oklch {
+        return oklch(
             math.clamp(bg.l + 0.02 * depth, 0, 1),
             bg.c,
             bg.h
-        }
+        )
         -- if should_flip(bg.l) then
         --     return oklch {
         --         math.clamp(bg.l - 0.02 * depth, 0, 1),
@@ -86,14 +96,15 @@ local function compute_bg(depth: Depth)
 end
 
 local function compute_acc(depth: Depth)
+    local oklch = cached_oklch()
     local function get()
         local bg = accent()
         -- print(bg.l + 0.01 * depth, depth, bg.c, bg.h)
-        return oklch {
+        return oklch(
             math.clamp(bg.l + 0.02 * depth, 0, 1),
             bg.c,
             bg.h
-        }
+        )
         -- if should_flip(bg.l) then
         --     return oklch {
         --         math.clamp(bg.l - 0.02 * depth, 0, 1),
@@ -115,79 +126,12 @@ local function compute_acc(depth: Depth)
     end :: ((true) -> typeof(oklch {}) ) & (false?) -> Color3
 end
 
-local function compute_fg_on_bg_high(depth: Depth)
-    local get_bg = compute_bg(depth)
+local function compute_fg(get_bg: (true) -> typeof(oklch {}), contrast: number)
+    local oklch = cached_oklch()
     return function()
         local bg = get_bg(true)
-        
-        if should_flip(bg.l) then
-            return oklch {
-                bg.l - CONTRAST_HIGH,
-                bg.c, bg.h
-            }.color
-        else
-            return oklch {
-                bg.l + CONTRAST_HIGH,
-                bg.c, bg.h
-            }.color
-        end
-    end
-end
-
-local function compute_fg_on_bg_low(depth: Depth)
-    local get_bg = compute_bg(depth)
-    return function()
-        local bg = get_bg(true)
-        
-        if should_flip(bg.l) then
-            return oklch {
-                bg.l - CONTRAST_LOW,
-                bg.c, bg.h
-            }.color
-        else
-            return oklch {
-                bg.l + CONTRAST_LOW,
-                bg.c, bg.h
-            }.color
-        end
-    end
-end
-
-local function compute_fg_on_acc_low(depth: Depth)
-    local get_bg = compute_acc(depth)
-    return function()
-        local bg = get_bg(true)
-        
-        if should_flip(bg.l) then
-            return oklch {
-                bg.l - CONTRAST_LOW,
-                bg.c, bg.h
-            }.color
-        else
-            return oklch {
-                bg.l + CONTRAST_LOW,
-                bg.c, bg.h
-            }.color
-        end
-    end
-end
-
-local function compute_fg_on_acc_high(depth: Depth)
-    local get_bg = compute_acc(depth)
-    return function()
-        local bg = get_bg(true)
-        
-        if should_flip(bg.l) then
-            return oklch {
-                bg.l - CONTRAST_HIGH,
-                bg.c, bg.h
-            }.color
-        else
-            return oklch {
-                bg.l + CONTRAST_HIGH,
-                bg.c, bg.h
-            }.color
-        end
+        local l = if should_flip(bg.l) then bg.l - contrast else bg.l + contrast
+        return oklch(l, bg.c, bg.h).color
     end
 end
 
@@ -231,10 +175,10 @@ local function compute_theme()
     for i = MIN_DEPTH, MAX_DEPTH do
         theme.bg[i] = compute_bg(i)
         theme.acc[i] = compute_acc(i)
-        theme.fg_on_acc_high[i] = compute_fg_on_acc_high(i)
-        theme.fg_on_acc_low[i] = compute_fg_on_acc_low(i)
-        theme.fg_on_bg_high[i] = compute_fg_on_bg_high(i)
-        theme.fg_on_bg_low[i] = compute_fg_on_bg_low(i)
+        theme.fg_on_acc_high[i] = compute_fg(compute_acc(i), CONTRAST_HIGH)
+        theme.fg_on_acc_low[i] = compute_fg(compute_acc(i), CONTRAST_LOW)
+        theme.fg_on_bg_high[i] = compute_fg(compute_bg(i), CONTRAST_HIGH)
+        theme.fg_on_bg_low[i] = compute_fg(compute_bg(i), CONTRAST_LOW)
     end
 
     return theme
