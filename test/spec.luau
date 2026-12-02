@@ -266,7 +266,7 @@ test("store/reads-and-mutations", scoped(function()
 	end, "invalid index nope")
 end))
 
-known("bug/store-keeps-false", "upstream bug: an initial false becomes nil", scoped(function()
+test("bug/store-keeps-false", scoped(function()
 	local store = H.require(source.libraries.store).new({ open = false }, function()
 		return {}
 	end)

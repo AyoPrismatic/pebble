@@ -1,7 +1,7 @@
 {
-	"passed": 41,
+	"passed": 42,
 	"failed": 0,
-	"known_failures": 12,
+	"known_failures": 11,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -36,7 +36,7 @@
 		{"id": "context/provide-and-consume", "status": "pass"},
 		{"id": "bug/context-can-provide-false", "status": "pass"},
 		{"id": "store/reads-and-mutations", "status": "pass"},
-		{"id": "bug/store-keeps-false", "status": "known_failure", "note": "upstream bug: an initial false becomes nil"},
+		{"id": "bug/store-keeps-false", "status": "pass"},
 		{"id": "cascade/nearest-sender-wins", "status": "pass"},
 		{"id": "virtualscroller/window-1", "status": "pass"},
 		{"id": "virtualscroller/window-2", "status": "pass"},

@@ -27,7 +27,7 @@ function Store.new<T, U>(
     local sources = {}
 
     for i, v in initial_state :: any do
-        local src = source(v ~= NULL and v or nil)
+        local src = source(if v ~= NULL then v else nil)
         sources[i] = src
     end
 
