@@ -1,7 +1,7 @@
 {
-	"passed": 52,
+	"passed": 53,
 	"failed": 0,
-	"known_failures": 1,
+	"known_failures": 0,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -46,7 +46,7 @@
 		{"id": "bug/virtualscroller-parks-unused-rows", "status": "pass"},
 		{"id": "bug/virtualscroller-shrink-count", "status": "pass"},
 		{"id": "bug/delay-stops-after-it-fired", "status": "pass"},
-		{"id": "bug/portal-inherits-the-layout-at-once", "status": "known_failure", "note": "upstream bug: size and position are only read after the next change"},
+		{"id": "bug/portal-inherits-the-layout-at-once", "status": "pass"},
 		{"id": "bug/linegraph-single-value", "status": "pass"},
 		{"id": "bug/bargraph-all-zero", "status": "pass"},
 		{"id": "bargraph/follows-the-values", "status": "pass"},

@@ -412,7 +412,7 @@ test("bug/delay-stops-after-it-fired", function()
 	destroy()
 end)
 
-known("bug/portal-inherits-the-layout-at-once", "upstream bug: size and position are only read after the next change", scoped(function()
+test("bug/portal-inherits-the-layout-at-once", scoped(function()
 	local portal = H.require(source.components.util.portal)
 	local target = screen()
 	local frame = vide.create("Frame")({ portal({ inherit_layout = true }) })

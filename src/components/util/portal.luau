@@ -46,6 +46,7 @@ local function portal(props: portal)
 			position(UDim2.fromOffset(object.AbsolutePosition.X, object.AbsolutePosition.Y))
 		end
 
+		update()
 		cleanup(object:GetPropertyChangedSignal("AbsoluteSize"):Connect(update))
 		cleanup(object:GetPropertyChangedSignal("AbsolutePosition"):Connect(update))
 	end)
