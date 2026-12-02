@@ -157,4 +157,31 @@ H.bench(base, now, {
 			state.destroy()
 		end,
 	},
+	{
+		"virtualscroller: smooth scrolling, 400 steps of 5 px",
+		function(impl)
+			local frame
+			local destroy = impl.vide.root(function()
+				frame = impl.pebble.virtualscroller({
+					item = function(index)
+						return impl.vide.create("TextLabel")({
+							Text = function()
+								return tostring(index())
+							end,
+						})
+					end,
+					item_size = 20,
+					max_items = impl.vide.source(10000),
+				})
+				frame.AbsoluteSize = Vector2.new(400, 600)
+			end)
+			return { frame = frame, destroy = destroy }
+		end,
+		function(_, state)
+			for i = 1, 400 do
+				state.frame.CanvasPosition = Vector2.new(0, i * 5)
+			end
+			state.destroy()
+		end,
+	},
 }, 11)
