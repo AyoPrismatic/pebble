@@ -77,6 +77,9 @@ H.bench(base, now, {
 			end
 		end,
 	},
+	{ "create 3000 animated colours", none, mounted(3000, function(impl)
+		impl.pebble.anim(impl.pebble.theme.bg[0])
+	end) },
 	{ "mount 300 typography", none, mounted(300, function(impl, i)
 		impl.pebble.typography({ text = `label {i}` })
 	end) },
