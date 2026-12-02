@@ -531,7 +531,7 @@ test("snapping/docks-and-floats", scoped(function()
 	eq(other(), true, "free again")
 end))
 
-known("bug/snapping-destroyed-widget-frees-the-dock", "upstream bug: a closed widget keeps its dock taken", scoped(function()
+test("bug/snapping-destroyed-widget-frees-the-dock", scoped(function()
 	local widget, mouse = docking(true)
 	local dragging, snapped, destroy = widget()
 	mouse(50)
@@ -543,7 +543,7 @@ known("bug/snapping-destroyed-widget-frees-the-dock", "upstream bug: a closed wi
 	eq(other(), true)
 end))
 
-known("bug/snapping-without-floating-keeps-the-dock", "upstream bug: dragging off the dock frees it although the widget stays", scoped(function()
+test("bug/snapping-without-floating-keeps-the-dock", scoped(function()
 	local widget, mouse = docking(false)
 	local dragging, snapped = widget()
 	mouse(50)

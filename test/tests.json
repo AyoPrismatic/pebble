@@ -1,7 +1,7 @@
 {
-	"passed": 47,
+	"passed": 49,
 	"failed": 0,
-	"known_failures": 6,
+	"known_failures": 4,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -52,8 +52,8 @@
 		{"id": "bargraph/follows-the-values", "status": "pass"},
 		{"id": "bug/pages-selected-page-removed", "status": "pass"},
 		{"id": "snapping/docks-and-floats", "status": "pass"},
-		{"id": "bug/snapping-destroyed-widget-frees-the-dock", "status": "known_failure", "note": "upstream bug: a closed widget keeps its dock taken"},
-		{"id": "bug/snapping-without-floating-keeps-the-dock", "status": "known_failure", "note": "upstream bug: dragging off the dock frees it although the widget stays"},
+		{"id": "bug/snapping-destroyed-widget-frees-the-dock", "status": "pass"},
+		{"id": "bug/snapping-without-floating-keeps-the-dock", "status": "pass"},
 		{"id": "bug/resizeable-bar-moves-the-nearest-split", "status": "known_failure", "note": "upstream bug: it takes the last split in range, not the nearest"},
 		{"id": "bug/textfield-reactive-disabled", "status": "known_failure", "note": "upstream bug: a disabled source always turns the field off"}
 	]

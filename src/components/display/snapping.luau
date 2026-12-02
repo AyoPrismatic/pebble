@@ -77,8 +77,7 @@ return function()
 			local mpos = mouse_position()
 
 			untrack(function()
-				if snapped_to() then snapped_to().docked(false) end
-
+				local current = snapped_to()
 				local snap_to
 				
 				for _, data in snap_areas do
@@ -88,11 +87,17 @@ return function()
 				end
 
 				if not snap_to and read(props.allow_floating) == false then return end
+				if snap_to == current then return end
 				if snap_to and snap_to.docked() then return end
+				if current then current.docked(false) end
 				if snap_to then snap_to.docked(true) end
 				
 				snapped_to(snap_to)
 			end)
+		end)
+
+		cleanup(function()
+			if snapped_to() then snapped_to().docked(false) end
 		end)
 
 		effect(function()
