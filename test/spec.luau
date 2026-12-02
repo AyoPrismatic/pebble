@@ -387,7 +387,7 @@ known("bug/virtualscroller-parks-unused-rows", "upstream bug: the position for i
 	eq(parked > 0, true)
 end))
 
-known("bug/virtualscroller-shrink-count", "upstream bug: shrinking removes one row too many, the next scroll makes it again", scoped(function()
+test("bug/virtualscroller-shrink-count", scoped(function()
 	local frame = scroller(vide.source(100))
 	frame.AbsoluteSize = Vector2.new(400, 600)
 	frame.AbsoluteSize = Vector2.new(400, 200)

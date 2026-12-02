@@ -115,7 +115,7 @@ return function(props: props)
 							table.remove(sources, i)
 						end
 						unused[i] = nil
-						if #sources < total_required then break end
+						if #sources <= total_required then break end
 					end
 					items(sources)
 				end
