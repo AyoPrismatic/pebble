@@ -74,15 +74,7 @@ return function(props: props)
     end
 
     local function stroke()
-        local accent = read(props.accent)
-        local guistate = guistate()
-
-        return if accent then
-                if guistate == Enum.GuiState.NonInteractable then theme.acc[-7]()
-                else theme.acc[-7]()
-            else
-                if guistate == Enum.GuiState.NonInteractable then theme.bg[-3]()
-                else theme.bg[-3]()
+        return if read(props.accent) then theme.acc[-7]() else theme.bg[-3]()
     end
 
     return create "TextButton" {
