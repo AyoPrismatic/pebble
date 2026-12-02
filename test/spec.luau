@@ -238,7 +238,7 @@ test("context/provide-and-consume", function()
 	eq(value:consume(), 1)
 end)
 
-known("bug/context-can-provide-false", "upstream bug: false falls back to the default", function()
+test("bug/context-can-provide-false", function()
 	local value = H.require(source.libraries.context)(true)
 	value:provide(function()
 		eq(value:consume(), false)

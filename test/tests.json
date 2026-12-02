@@ -1,7 +1,7 @@
 {
-	"passed": 40,
+	"passed": 41,
 	"failed": 0,
-	"known_failures": 13,
+	"known_failures": 12,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -34,7 +34,7 @@
 		{"id": "oklch/reference-colours", "status": "pass"},
 		{"id": "theme/palette-follows-the-settings", "status": "pass"},
 		{"id": "context/provide-and-consume", "status": "pass"},
-		{"id": "bug/context-can-provide-false", "status": "known_failure", "note": "upstream bug: false falls back to the default"},
+		{"id": "bug/context-can-provide-false", "status": "pass"},
 		{"id": "store/reads-and-mutations", "status": "pass"},
 		{"id": "bug/store-keeps-false", "status": "known_failure", "note": "upstream bug: an initial false becomes nil"},
 		{"id": "cascade/nearest-sender-wins", "status": "pass"},

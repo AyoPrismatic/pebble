@@ -41,7 +41,8 @@ end
 
 local function consume<T>(context: Context<T>): T
 	local thread = coroutine.running()
-	return context._values[thread] or context.default_value
+	local value = context._values[thread]
+	return if value == nil then context.default_value else value
 end
 
 local function create_context<T>(default_value: T?): Context<T>
