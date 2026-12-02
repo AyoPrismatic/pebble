@@ -62,7 +62,7 @@ return function(props: ResizeableBar)
 	end)
 
 	for i, split in (props.base_splits :: never) or {} do
-		splits()[i](split)
+		if splits()[i] then splits()[i](split) end
 	end
 
 	local function get_size(index: number)

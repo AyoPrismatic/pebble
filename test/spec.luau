@@ -637,7 +637,7 @@ test("bug/theme-colours-work-in-derive", scoped(function()
 	end
 end))
 
-known("bug/resizeable-bar-extra-base-splits", "upstream bug: more base splits than columns call nil", scoped(function()
+test("bug/resizeable-bar-extra-base-splits", scoped(function()
 	local splits = vide.source({})
 	H.require(source.components.display.resizeable_bar)({
 		meaning = vide.source({ "a", "b" }),
