@@ -463,7 +463,7 @@ test("bargraph/follows-the-values", scoped(function()
 	deepEq(sizes(), { 1, 0.5 })
 end))
 
-known("bug/pages-selected-page-removed", "upstream bug: indexes nil when the selected page goes away", scoped(function()
+test("bug/pages-selected-page-removed", scoped(function()
 	local function page(title)
 		return {
 			title = title,

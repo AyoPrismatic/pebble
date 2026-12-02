@@ -108,7 +108,8 @@ return function(props: props)
 			BackgroundColor3 = theme.bg[0],
 
 			function()
-				return untrack(props.labels()[selected()].ui)
+				local label = props.labels()[selected()]
+				return if label then untrack(label.ui) else {}
 			end
 
 		},

@@ -1,7 +1,7 @@
 {
-	"passed": 46,
+	"passed": 47,
 	"failed": 0,
-	"known_failures": 7,
+	"known_failures": 6,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -50,7 +50,7 @@
 		{"id": "bug/linegraph-single-value", "status": "pass"},
 		{"id": "bug/bargraph-all-zero", "status": "pass"},
 		{"id": "bargraph/follows-the-values", "status": "pass"},
-		{"id": "bug/pages-selected-page-removed", "status": "known_failure", "note": "upstream bug: indexes nil when the selected page goes away"},
+		{"id": "bug/pages-selected-page-removed", "status": "pass"},
 		{"id": "snapping/docks-and-floats", "status": "pass"},
 		{"id": "bug/snapping-destroyed-widget-frees-the-dock", "status": "known_failure", "note": "upstream bug: a closed widget keeps its dock taken"},
 		{"id": "bug/snapping-without-floating-keeps-the-dock", "status": "known_failure", "note": "upstream bug: dragging off the dock frees it although the widget stays"},
