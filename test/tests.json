@@ -1,7 +1,7 @@
 {
-	"passed": 59,
+	"passed": 60,
 	"failed": 0,
-	"known_failures": 4,
+	"known_failures": 3,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -62,7 +62,7 @@
 		{"id": "bug/virtualscroller-keeps-all-children", "status": "known_failure", "note": "upstream bug: unpack(props) is not last, only the first child survives"},
 		{"id": "bug/theme-colours-work-in-derive", "status": "pass"},
 		{"id": "bug/resizeable-bar-extra-base-splits", "status": "pass"},
-		{"id": "bug/select-out-of-range", "status": "known_failure", "note": "upstream bug: Text and Name become nil"},
+		{"id": "bug/select-out-of-range", "status": "pass"},
 		{"id": "bug/widget-press-inside-does-not-resize", "status": "known_failure", "note": "upstream bug: the inset is subtracted from the wrong variable"},
 		{"id": "bug/widget-left-and-top-keep-the-size", "status": "known_failure", "note": "upstream bug: the 6 px frame is added on every resize"},
 		{"id": "widget/resize-right-and-left", "status": "pass"}

@@ -51,7 +51,7 @@ local function dropdown(props: dropdown)
 		xalignment = Enum.TextXAlignment.Left,
 
 		text = function()
-			return read(options)[read(selected)]
+			return read(options)[read(selected)] or ""
 		end,
 
 		activated = function()

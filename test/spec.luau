@@ -648,7 +648,7 @@ test("bug/resizeable-bar-extra-base-splits", scoped(function()
 	eq(splits()[1](), 0.3)
 end))
 
-known("bug/select-out-of-range", "upstream bug: Text and Name become nil", scoped(function()
+test("bug/select-out-of-range", scoped(function()
 	local selected = vide.source(1)
 	local field = pebble.select({ selected = selected, options = { "a", "b" } })
 	eq(field.Name, "a")
