@@ -276,11 +276,11 @@ return function(props: props)
 						y = UDim.new(0, 8)
 					},
 
-					unpack(props),
-
 					create "UIFlexItem" {
 						FlexMode = Enum.UIFlexMode.Grow
 					},
+
+					unpack(props)
 				}
 			},
 

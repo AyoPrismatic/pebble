@@ -1,7 +1,7 @@
 {
-	"passed": 56,
+	"passed": 57,
 	"failed": 0,
-	"known_failures": 7,
+	"known_failures": 6,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -58,7 +58,7 @@
 		{"id": "bug/textfield-reactive-disabled", "status": "pass"},
 		{"id": "bug/button-has-its-stroke-and-corner", "status": "pass"},
 		{"id": "bug/accordion-keeps-all-children", "status": "pass"},
-		{"id": "bug/widget-keeps-all-children", "status": "known_failure", "note": "upstream bug: unpack(props) is not last, only the first child survives"},
+		{"id": "bug/widget-keeps-all-children", "status": "pass"},
 		{"id": "bug/virtualscroller-keeps-all-children", "status": "known_failure", "note": "upstream bug: unpack(props) is not last, only the first child survives"},
 		{"id": "bug/theme-colours-work-in-derive", "status": "known_failure", "note": "upstream bug: the previous value is taken for the raw flag"},
 		{"id": "bug/resizeable-bar-extra-base-splits", "status": "known_failure", "note": "upstream bug: more base splits than columns call nil"},

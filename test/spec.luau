@@ -611,7 +611,7 @@ test("bug/accordion-keeps-all-children", scoped(function()
 	eq(accordion:FindFirstChild("two", true) ~= nil, true)
 end))
 
-known("bug/widget-keeps-all-children", "upstream bug: unpack(props) is not last, only the first child survives", scoped(function()
+test("bug/widget-keeps-all-children", scoped(function()
 	local widget = pebble.widget({ title = "a", label("one"), label("two") })
 	eq(widget:FindFirstChild("one", true) ~= nil, true)
 	eq(widget:FindFirstChild("two", true) ~= nil, true)
