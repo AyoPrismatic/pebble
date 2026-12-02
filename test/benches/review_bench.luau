@@ -1,0 +1,112 @@
+--!nocheck
+-- A/B bench, medians: BASE=<directory with another copy of src> vs src. From the repo root
+-- after `wally install`: `BASE=<dir> lune run test/benches/review_bench [case filter]`.
+-- Both copies use the same installed Vide. Instances are fakes with reflection lookups, which
+-- cost about as much as the engine's property writes, so shares are only indicative.
+
+local process = require("@lune/process")
+local H = require("../harness")
+local roblox = H.reflect()
+local Vector2, UDim2 = roblox.Vector2, roblox.UDim2
+H.env.server, H.env.client = false, true
+H.service("UserInputService", { "InputBegan", "InputChanged", "InputEnded" }, {})
+H.service("GuiService", nil, {
+	GetGuiInset = function()
+		return Vector2.zero, Vector2.zero
+	end,
+})
+H.service("CoreGui")
+H.classes.GuiObject.props.AbsoluteSize = Vector2.new(400, 300)
+H.classes.GuiObject.props.AbsolutePosition = Vector2.new(0, 0)
+
+local packages = H.load("Packages")
+local function load(dir)
+	local folder = H.build(packages, "Packages")
+	local node = H.tree(dir, "pebble", folder)
+	return { pebble = H.require(node), vide = H.require(folder.vide) }
+end
+local base, now = load(process.env.BASE or "src"), load("src")
+base.vide.strict, now.vide.strict = false, false
+base.vide.step(0)
+now.vide.step(0)
+
+local function mounted(count, component)
+	return function(impl)
+		local destroy = impl.vide.root(function()
+			for i = 1, count do
+				component(impl, i)
+			end
+		end)
+		destroy()
+	end
+end
+local function none() end
+
+H.bench(base, now, {
+	{
+		"read 41 theme colours x50",
+		none,
+		function(impl)
+			for _ = 1, 50 do
+				for depth = -20, 20 do
+					impl.pebble.theme.fg_on_bg_high[depth]()
+				end
+			end
+		end,
+	},
+	{ "mount 50 typography", none, mounted(50, function(impl, i)
+		impl.pebble.typography({ text = `label {i}` })
+	end) },
+	{ "mount 30 buttons", none, mounted(30, function(impl, i)
+		impl.pebble.button({ text = `button {i}` })
+	end) },
+	{ "mount 30 panes", none, mounted(30, function(impl, i)
+		impl.pebble.pane({ name = `pane {i}` })
+	end) },
+	{
+		"change the theme, 100 labels",
+		function(impl)
+			return impl.vide.root(function()
+				for i = 1, 100 do
+					impl.pebble.typography({ text = `label {i}` })
+				end
+			end)
+		end,
+		function(impl, destroy)
+			local settings = impl.pebble.theme.settings
+			local old = settings.background()
+			for i = 1, 5 do
+				settings.background({ l = 0.2 + i / 100, c = 0.01, h = 0.6, color = old.color })
+			end
+			settings.background(old)
+			destroy()
+		end,
+	},
+	{
+		"virtualscroller: 100 scroll steps",
+		function(impl)
+			local frame
+			local destroy = impl.vide.root(function()
+				frame = impl.pebble.virtualscroller({
+					item = function(index)
+						return impl.vide.create("TextLabel")({
+							Text = function()
+								return tostring(index())
+							end,
+						})
+					end,
+					item_size = 20,
+					max_items = impl.vide.source(10000),
+				})
+				frame.AbsoluteSize = Vector2.new(400, 600)
+			end)
+			return { frame = frame, destroy = destroy }
+		end,
+		function(_, state)
+			for i = 1, 100 do
+				state.frame.CanvasPosition = Vector2.new(0, i * 37)
+			end
+			state.destroy()
+		end,
+	},
+}, 11)
