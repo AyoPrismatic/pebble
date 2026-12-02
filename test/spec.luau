@@ -617,7 +617,7 @@ test("bug/widget-keeps-all-children", scoped(function()
 	eq(widget:FindFirstChild("two", true) ~= nil, true)
 end))
 
-known("bug/virtualscroller-keeps-all-children", "upstream bug: unpack(props) is not last, only the first child survives", scoped(function()
+test("bug/virtualscroller-keeps-all-children", scoped(function()
 	local frame = pebble.virtualscroller({ item = label, item_size = 20, label("one"), label("two") })
 	eq(frame:FindFirstChild("one") ~= nil, true)
 	eq(frame:FindFirstChild("two") ~= nil, true)

@@ -1,7 +1,7 @@
 {
-	"passed": 62,
+	"passed": 63,
 	"failed": 0,
-	"known_failures": 1,
+	"known_failures": 0,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -59,7 +59,7 @@
 		{"id": "bug/button-has-its-stroke-and-corner", "status": "pass"},
 		{"id": "bug/accordion-keeps-all-children", "status": "pass"},
 		{"id": "bug/widget-keeps-all-children", "status": "pass"},
-		{"id": "bug/virtualscroller-keeps-all-children", "status": "known_failure", "note": "upstream bug: unpack(props) is not last, only the first child survives"},
+		{"id": "bug/virtualscroller-keeps-all-children", "status": "pass"},
 		{"id": "bug/theme-colours-work-in-derive", "status": "pass"},
 		{"id": "bug/resizeable-bar-extra-base-splits", "status": "pass"},
 		{"id": "bug/select-out-of-range", "status": "pass"},

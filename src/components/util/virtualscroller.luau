@@ -137,8 +137,6 @@ return function(props: props)
 
 	return scroll_frame {
 
-		unpack(props),
-
 		Size = props.size or UDim2.fromScale(1, 1),
 		Position = props.position,
 		AnchorPoint = props.anchorpoint,
@@ -193,6 +191,7 @@ return function(props: props)
 		changed("AbsoluteSize", absolute_size),
 		changed("CanvasPosition", canvas_position),
 
+		unpack(props)
 
 	}
 
