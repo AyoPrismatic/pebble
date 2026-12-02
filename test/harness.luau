@@ -375,6 +375,9 @@ local function setParent(self, parent)
 		end
 	end
 	emit(self, "AncestryChanged", self, parent)
+	for _, descendant in self:GetDescendants() do
+		emit(descendant, "AncestryChanged", self, parent)
+	end
 end
 
 function meta.__newindex(self, key, value)
@@ -479,8 +482,8 @@ function methods:FindFirstChildOfClass(class)
 	end
 	return nil
 end
-function methods:FindFirstChildWhichIsA(class)
-	for _, child in data[self].children do
+function methods:FindFirstChildWhichIsA(class, recursive)
+	for _, child in if recursive then self:GetDescendants() else data[self].children do
 		if child:IsA(class) then
 			return child
 		end

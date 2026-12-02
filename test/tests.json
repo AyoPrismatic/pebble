@@ -1,7 +1,7 @@
 {
-	"passed": 38,
+	"passed": 40,
 	"failed": 0,
-	"known_failures": 2,
+	"known_failures": 13,
 	"tests": [
 		{"id": "story/vscroller.story", "status": "pass"},
 		{"id": "story/widget.story", "status": "pass"},
@@ -42,6 +42,19 @@
 		{"id": "virtualscroller/window-2", "status": "pass"},
 		{"id": "virtualscroller/window-3", "status": "pass"},
 		{"id": "virtualscroller/window-4", "status": "pass"},
-		{"id": "virtualscroller/window-5", "status": "pass"}
+		{"id": "virtualscroller/window-5", "status": "pass"},
+		{"id": "bug/virtualscroller-parks-unused-rows", "status": "known_failure", "note": "upstream bug: the position for index -1 is computed but not returned"},
+		{"id": "bug/virtualscroller-shrink-count", "status": "known_failure", "note": "upstream bug: shrinking removes one row too many, the next scroll makes it again"},
+		{"id": "bug/delay-stops-after-it-fired", "status": "known_failure", "note": "upstream bug: the Heartbeat connection stays and writes the output every frame"},
+		{"id": "bug/portal-inherits-the-layout-at-once", "status": "known_failure", "note": "upstream bug: size and position are only read after the next change"},
+		{"id": "bug/linegraph-single-value", "status": "known_failure", "note": "upstream bug: one value divides by zero, the point is NaN"},
+		{"id": "bug/bargraph-all-zero", "status": "known_failure", "note": "upstream bug: 0 / 0, the bars get a NaN size"},
+		{"id": "bargraph/follows-the-values", "status": "pass"},
+		{"id": "bug/pages-selected-page-removed", "status": "known_failure", "note": "upstream bug: indexes nil when the selected page goes away"},
+		{"id": "snapping/docks-and-floats", "status": "pass"},
+		{"id": "bug/snapping-destroyed-widget-frees-the-dock", "status": "known_failure", "note": "upstream bug: a closed widget keeps its dock taken"},
+		{"id": "bug/snapping-without-floating-keeps-the-dock", "status": "known_failure", "note": "upstream bug: dragging off the dock frees it although the widget stays"},
+		{"id": "bug/resizeable-bar-moves-the-nearest-split", "status": "known_failure", "note": "upstream bug: it takes the last split in range, not the nearest"},
+		{"id": "bug/textfield-reactive-disabled", "status": "known_failure", "note": "upstream bug: a disabled source always turns the field off"}
 	]
 }

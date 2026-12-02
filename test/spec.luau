@@ -17,6 +17,9 @@ H.service("UserInputService", { "InputBegan", "InputChanged", "InputEnded" }, {
 	GetMouseLocation = function()
 		return Vector2.new(100, 100)
 	end,
+	IsMouseButtonPressed = function()
+		return true
+	end,
 	IsKeyDown = function()
 		return false
 	end,
@@ -344,5 +347,238 @@ for seed = 1, 5 do
 		destroy()
 	end)
 end
+
+-- Findings ------------------------------------------------------------------------------
+
+local function rows(frame)
+	local list = {}
+	for _, row in frame:GetChildren() do
+		if row:IsA("Frame") and row:FindFirstChild("Item") then
+			table.insert(list, row)
+		end
+	end
+	return list
+end
+local function scroller(max_items)
+	return pebble.virtualscroller({
+		item = function(index)
+			return vide.create("TextLabel")({
+				Text = function()
+					return tostring(index())
+				end,
+			})
+		end,
+		item_size = 20,
+		max_items = max_items,
+	})
+end
+
+known("bug/virtualscroller-parks-unused-rows", "upstream bug: the position for index -1 is computed but not returned", scoped(function()
+	local max_items = vide.source(100)
+	local frame = scroller(max_items)
+	max_items(2)
+	local parked = 0
+	for _, row in rows(frame) do
+		if row:FindFirstChild("Item"):FindFirstChildOfClass("TextLabel").Text == "-1" then
+			parked += 1
+			eq(row.Position.Y.Offset, -1000)
+		end
+	end
+	eq(parked > 0, true)
+end))
+
+known("bug/virtualscroller-shrink-count", "upstream bug: shrinking removes one row too many, the next scroll makes it again", scoped(function()
+	local frame = scroller(vide.source(100))
+	frame.AbsoluteSize = Vector2.new(400, 600)
+	frame.AbsoluteSize = Vector2.new(400, 200)
+	eq(#rows(frame), 14)
+end))
+
+known("bug/delay-stops-after-it-fired", "upstream bug: the Heartbeat connection stays and writes the output every frame", function()
+	local before, runs, output = connections(), 0, nil
+	local destroy = vide.root(function()
+		local input = vide.source({ 1 })
+		output = H.require(source.libraries.delay)(0.05, input)
+		vide.effect(function()
+			output()
+			runs += 1
+		end)
+		input({ 2 })
+	end)
+	steps(20)
+	eq(output()[1], 2)
+	eq(runs, 2)
+	eq(connections(), before)
+	destroy()
+end)
+
+known("bug/portal-inherits-the-layout-at-once", "upstream bug: size and position are only read after the next change", scoped(function()
+	local portal = H.require(source.components.util.portal)
+	local target = screen()
+	local frame = vide.create("Frame")({ portal({ inherit_layout = true }) })
+	frame.Parent = target
+	local content
+	for _, child in target:GetChildren() do
+		if child ~= frame then
+			content = child
+		end
+	end
+	eq(content.Size, UDim2.fromOffset(400, 300))
+	eq(content.Position, UDim2.fromOffset(10, 10))
+	target:Destroy()
+end))
+
+known("bug/linegraph-single-value", "upstream bug: one value divides by zero, the point is NaN", scoped(function()
+	local graph = pebble.linegraph({ values = vide.source({ 50 }) })
+	local point = H.data[graph:FindFirstChildOfClass("Path2D")].points[1].Position
+	eq(point.X.Scale, 0)
+	eq(point.Y.Scale, 0.5)
+end))
+
+known("bug/bargraph-all-zero", "upstream bug: 0 / 0, the bars get a NaN size", scoped(function()
+	local graph = pebble.bargraph({ values = vide.source({ 0, 0 }) })
+	for _, bar in graph:GetChildren() do
+		eq(bar.Size.Y.Scale, 0)
+	end
+end))
+
+test("bargraph/follows-the-values", scoped(function()
+	local values = vide.source({ 1, 2, 4 })
+	local graph = pebble.bargraph({ values = values })
+	local function sizes()
+		local list = {}
+		for _, bar in graph:GetChildren() do
+			list[math.round(bar.Position.X.Scale * #graph:GetChildren()) + 1] = bar.Size.Y.Scale
+		end
+		return list
+	end
+	deepEq(sizes(), { 0.25, 0.5, 1 })
+	values({ 1, 2, 8 })
+	deepEq(sizes(), { 0.125, 0.25, 1 })
+	values({ 5 })
+	deepEq(sizes(), { 1 })
+	values({})
+	deepEq(sizes(), {})
+	values({ 2, 1 })
+	deepEq(sizes(), { 1, 0.5 })
+end))
+
+known("bug/pages-selected-page-removed", "upstream bug: indexes nil when the selected page goes away", scoped(function()
+	local function page(title)
+		return {
+			title = title,
+			ui = function()
+				return vide.create("TextLabel")({ Name = title })
+			end,
+		}
+	end
+	local labels = vide.source({ page("a"), page("b") })
+	local pages = pebble.pages({ labels = labels })
+	eq(pages:FindFirstChild("a", true) ~= nil, true)
+	labels({})
+	eq(pages:FindFirstChild("a", true), nil)
+	labels({ page("c") })
+	eq(pages:FindFirstChild("c", true) ~= nil, true)
+end))
+
+-- One dock at 0-100, and a widget that is dragged with the mouse.
+local function docking(allow_floating)
+	local docks = pebble.snapping()
+	local area = docks.snap_area({ snapped = function() end })
+	area.AbsolutePosition = Vector2.zero
+	area.AbsoluteSize = Vector2.new(100, 100)
+	local function widget()
+		local dragging, snapped = vide.source(false), vide.source(false)
+		return dragging,
+			snapped,
+			vide.root(function()
+				docks.snappable({
+					dragging = dragging,
+					allow_floating = allow_floating,
+					snapped = snapped,
+					position = function() end,
+					size = function() end,
+				})
+			end)
+	end
+	return widget, function(x)
+		H.fire(H.services.UserInputService.InputChanged, {
+			UserInputType = Enum.UserInputType.MouseMovement,
+			Position = roblox.Vector3.new(x, 50, 0),
+		})
+	end
+end
+
+test("snapping/docks-and-floats", scoped(function()
+	local widget, mouse = docking(true)
+	local dragging, snapped = widget()
+	mouse(500)
+	dragging(true)
+	eq(snapped(), false)
+	mouse(50)
+	eq(snapped(), true)
+	local other_dragging, other = widget()
+	dragging(false)
+	other_dragging(true)
+	eq(other(), false, "taken")
+	other_dragging(false)
+	dragging(true)
+	mouse(500)
+	eq(snapped(), false)
+	dragging(false)
+	mouse(50)
+	other_dragging(true)
+	eq(other(), true, "free again")
+end))
+
+known("bug/snapping-destroyed-widget-frees-the-dock", "upstream bug: a closed widget keeps its dock taken", scoped(function()
+	local widget, mouse = docking(true)
+	local dragging, snapped, destroy = widget()
+	mouse(50)
+	dragging(true)
+	eq(snapped(), true)
+	destroy()
+	local other_dragging, other = widget()
+	other_dragging(true)
+	eq(other(), true)
+end))
+
+known("bug/snapping-without-floating-keeps-the-dock", "upstream bug: dragging off the dock frees it although the widget stays", scoped(function()
+	local widget, mouse = docking(false)
+	local dragging, snapped = widget()
+	mouse(50)
+	dragging(true)
+	mouse(500)
+	eq(snapped(), true)
+	dragging(false)
+	mouse(50)
+	local other_dragging, other = widget()
+	other_dragging(true)
+	eq(other(), false)
+end))
+
+known("bug/resizeable-bar-moves-the-nearest-split", "upstream bug: it takes the last split in range, not the nearest", scoped(function()
+	local splits = vide.source({})
+	local bar = H.require(source.components.display.resizeable_bar)({
+		meaning = vide.source({ "a", "b", "c", "d" }),
+		sizes = vide.source({}),
+		splits = splits,
+	})
+	local button = bar:FindFirstChildWhichIsA("TextButton", true)
+	button.AbsolutePosition = Vector2.new(10, 10)
+	button.AbsoluteSize = Vector2.new(80, 32)
+	H.fire(button.MouseButton1Down, 30)
+	steps(1)
+	H.fire(button.MouseButton1Up)
+	eq(splits()[1]() > 0.25, true)
+end))
+
+known("bug/textfield-reactive-disabled", "upstream bug: a disabled source always turns the field off", scoped(function()
+	local disabled = vide.source(false)
+	local field = pebble.textfield({ disabled = disabled })
+	eq(field.Interactable, true)
+	disabled(true)
+	eq(field.Interactable, false)
+end))
 
 H.finish("test/tests.json")
