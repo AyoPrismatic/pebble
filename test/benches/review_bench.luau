@@ -16,6 +16,8 @@ H.service("GuiService", nil, {
 	end,
 })
 H.service("CoreGui")
+H.instance("PlayerGui", "PlayerGui", H.player("Me"))
+H.services.Players.LocalPlayer = H.services.Players.Me
 H.classes.GuiObject.props.AbsoluteSize = Vector2.new(400, 300)
 H.classes.GuiObject.props.AbsolutePosition = Vector2.new(0, 0)
 
