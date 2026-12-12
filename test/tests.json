@@ -1,5 +1,5 @@
 {
-	"passed": 63,
+	"passed": 64,
 	"failed": 0,
 	"known_failures": 0,
 	"tests": [
@@ -65,6 +65,7 @@
 		{"id": "bug/select-out-of-range", "status": "pass"},
 		{"id": "bug/widget-press-inside-does-not-resize", "status": "pass"},
 		{"id": "bug/widget-left-and-top-keep-the-size", "status": "pass"},
+		{"id": "widget/stationary-pointer-rechecks-borders", "status": "pass"},
 		{"id": "widget/resize-right-and-left", "status": "pass"}
 	]
 }

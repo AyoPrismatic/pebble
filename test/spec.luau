@@ -718,6 +718,18 @@ test("bug/widget-left-and-top-keep-the-size", resizing(function(frame, move, pre
 	eq(frame.Position, position)
 end))
 
+test("widget/stationary-pointer-rechecks-borders", resizing(function(frame, move, press, release)
+	local size = frame.AbsoluteSize
+	move(Vector2.new(200 + size.X, 250))
+	steps(2)
+	frame.AbsoluteSize = size + Vector2.new(50, 0)
+	steps(1)
+	press()
+	move(Vector2.new(200 + size.X + 30, 250))
+	release()
+	eq(frame.Size.X.Offset, size.X, "old right edge is now inside")
+end))
+
 test("widget/resize-right-and-left", resizing(function(frame, move, press, release)
 	local size = frame.Size
 	move(Vector2.new(200 + size.X.Offset, 250))

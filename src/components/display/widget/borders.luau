@@ -75,15 +75,23 @@ return function(props: props)
 		if not resizing or MIN_SIZE.Y ~= absolute_size.Y then y(mposition.Y) end
 	end))
 
+	-- Only this hit test writes the four resize flags. A stationary pointer
+	-- can still cross a border when the frame or GUI insets change.
+	local last_mouse, last_top, last_bottom, last_position, last_size
 	cleanup(RunService.RenderStepped:Connect(function()
 		if resizing() then return end
 
 		local mposition = UserInputService:GetMouseLocation()
 		local top_inset, bottom_inset = GuiService:GetGuiInset()
+		local absolute_position, absolute_size = absolute_position(), absolute_size()
+		if mposition == last_mouse and top_inset == last_top and bottom_inset == last_bottom
+			and absolute_position == last_position and absolute_size == last_size then return end
+		last_mouse, last_top, last_bottom = mposition, top_inset, bottom_inset
+		last_position, last_size = absolute_position, absolute_size
+
 		mposition += - top_inset - bottom_inset
 		local x, y = mposition.X, mposition.Y
 
-		local absolute_position, absolute_size = absolute_position(), absolute_size()
 		local left = absolute_position.X
 		local top = absolute_position.Y
 		local right = left + absolute_size.X
