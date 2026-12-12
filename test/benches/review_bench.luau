@@ -67,6 +67,34 @@ end
 
 H.bench(base, now, {
 	{
+		"tablesheet: drag first split, 200 frames",
+		function(impl)
+			return impl.vide.root(function()
+				local sheet = tablesheet(impl)
+				for _, child in sheet:GetDescendants() do
+					if child:IsA("TextButton") and #child.MouseButton1Down.list > 0 then
+						H.fire(child.MouseButton1Down, 80)
+						return
+					end
+				end
+				error("missing column resize bar")
+			end)
+		end,
+		function(_, destroy)
+			local methods = H.data[H.services.UserInputService].methods
+			local oldMouse, oldPressed = methods.GetMouseLocation, methods.IsMouseButtonPressed
+			local x = 80
+			methods.GetMouseLocation = function() return Vector2.new(x, 0) end
+			methods.IsMouseButtonPressed = function() return true end
+			for i = 1, 200 do
+				x = if i % 2 == 0 then 80 else 100
+				H.fire(H.services.RunService.Heartbeat, 1 / 60)
+			end
+			methods.GetMouseLocation, methods.IsMouseButtonPressed = oldMouse, oldPressed
+			destroy()
+		end,
+	},
+	{
 		"read 41 theme colours x50",
 		none,
 		function(impl)

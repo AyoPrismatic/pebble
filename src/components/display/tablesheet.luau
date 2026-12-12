@@ -42,12 +42,13 @@ return function(props: table)
 		return t
 	end)
 
+	-- Fixed edges need no reactive source per visible cell during a drag.
 	local function get_size(index: number)
-		local split_before = splits()[index - 1] or source(0) :: never
-		local split_after = splits()[index] or source(1) :: never
+		local current = splits()
+		local split_before = current[index - 1]
+		local split_after = current[index]
 
-		local size = split_after() - split_before()
-		return size
+		return (if split_after then split_after() else 1) - (if split_before then split_before() else 0)
 	end
 
 	return scroll_frame {
