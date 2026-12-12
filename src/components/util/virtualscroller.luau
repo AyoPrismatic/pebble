@@ -33,7 +33,8 @@ type props = {
 
 return function(props: props)
 
-	local items = source({} :: {vide.Source<number>})
+	local sources: {vide.Source<number>} = {} -- the one list items ever holds
+	local items = source(sources)
 
 	local absolute_size = source(Vector2.zero)
 	local canvas_position = source(Vector2.zero)
@@ -47,6 +48,7 @@ return function(props: props)
 	local OVERFLOW = 4
 
 	local last_required, last_min, last_max, last_items
+	local read = {} -- each source's index after the first pass, so the second pass need not call it again
 
 	effect(function()
 		local absolute_size = absolute_size()
@@ -54,7 +56,6 @@ return function(props: props)
 
 		local child_size = item_size + separator_size
 		local total_required = math.ceil(absolute_size.Y / child_size) + OVERFLOW
-		local sources = untrack(items)
 
 		local min_index = math.floor(canvas_position.Y / child_size)
 		local max_index = math.ceil((canvas_position.Y + absolute_size.Y) / child_size)
@@ -73,16 +74,19 @@ return function(props: props)
 
 		batch(function()
 			untrack(function()
+				local first, last = math.max(min_index, 1), math.min(max_index, max_items)
+
 				-- mark any sources out of range as unused
 				local unused = {}
 
 				for i, s in sources do
 					local index = s()
 
-					if
-						index >= math.max(min_index, 1)
-						and index <= math.min(max_index, max_items)
-					then continue end
+					if index >= first and index <= last then
+						read[i] = index
+						continue
+					end
+					read[i] = -1
 					unused[i] = true
 					s(-1)
 				end
@@ -91,6 +95,7 @@ return function(props: props)
 				if #sources < total_required then
 					for i = #sources + 1, total_required do
 						sources[i] = source(-1)
+						read[i] = -1
 						unused[i] = true
 					end
 					items(sources)
@@ -99,13 +104,13 @@ return function(props: props)
 				-- update indexes of any sources that went unused
 				local did_not_render = {}
 
-				for i = math.max(min_index, 1), math.min(max_index, max_items) do
+				for i = first, last do
 					did_not_render[i] = true
 				end
-				
 
-				for _, s in sources do
-					did_not_render[s()] = nil
+				-- same keys in the same order as reading every source again, so next() below picks the same rows
+				for i = 1, #sources do
+					did_not_render[read[i]] = nil
 				end
 
 				for index in unused do

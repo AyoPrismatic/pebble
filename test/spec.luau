@@ -398,6 +398,73 @@ test("bug/virtualscroller-shrink-count", scoped(function()
 	eq(#rows(frame), 14)
 end))
 
+-- Rows by the index they show: each index once, in its place, every other row parked.
+local function shown(frame)
+	local by_index = {}
+	for _, row in rows(frame) do
+		-- lihfolk-ignore: findfirstchild-chain rows() only returns rows with an Item; a missing label should fail the test
+		local index = tonumber(row:FindFirstChild("Item"):FindFirstChildOfClass("TextLabel").Text)
+		if index == -1 then
+			eq(row.Position.Y.Offset, -1000)
+		else
+			eq(by_index[index], nil, `row {index} twice`)
+			by_index[index] = row
+			eq(row.Position.Y.Offset, 20 * (index - 1))
+		end
+	end
+	return by_index
+end
+local function visible(by_index, top, height)
+	for index = top // 20 + 1, math.ceil((top + height) / 20) do
+		eq(by_index[index] ~= nil, true, `row {index} at {top}, height {height}`)
+	end
+end
+
+test("virtualscroller/visible-rows-keep-their-row", scoped(function()
+	local frame = scroller(vide.source(1000))
+	local before = shown(frame)
+	for top = 7, 700, 7 do
+		frame.CanvasPosition = Vector2.new(0, top)
+		local after = shown(frame)
+		visible(after, top, 300)
+		for index, row in after do
+			if before[index] then
+				eq(row, before[index], `row {index} moved at {top}`)
+			end
+		end
+		before = after
+	end
+end))
+
+test("virtualscroller/reuses-parked-rows-after-regrowth", scoped(function()
+	local limit = vide.source(1000)
+	local frame = scroller(limit)
+	frame.CanvasPosition = Vector2.new(0, 2010)
+	local pool = {}
+	for _, row in rows(frame) do
+		pool[row] = true
+	end
+	limit(0)
+	eq(next(shown(frame)), nil)
+	limit(1000)
+	visible(shown(frame), 2010, 300)
+	for _, row in rows(frame) do
+		eq(pool[row], true)
+		pool[row] = nil
+	end
+	eq(next(pool), nil)
+end))
+
+test("virtualscroller/pool-follows-the-size-while-scrolled", scoped(function()
+	local frame = scroller(vide.source(1000))
+	frame.CanvasPosition = Vector2.new(0, 2010)
+	for _, height in { 600, 100, 450, 300 } do
+		frame.AbsoluteSize = Vector2.new(400, height)
+		eq(#rows(frame), math.ceil(height / 20) + 4)
+		visible(shown(frame), 2010, height)
+	end
+end))
+
 test("bug/delay-stops-after-it-fired", function()
 	local before, runs, output = connections(), 0, nil
 	local destroy = vide.root(function()

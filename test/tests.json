@@ -1,5 +1,5 @@
 {
-	"passed": 64,
+	"passed": 67,
 	"failed": 0,
 	"known_failures": 0,
 	"tests": [
@@ -45,6 +45,9 @@
 		{"id": "virtualscroller/window-5", "status": "pass"},
 		{"id": "bug/virtualscroller-parks-unused-rows", "status": "pass"},
 		{"id": "bug/virtualscroller-shrink-count", "status": "pass"},
+		{"id": "virtualscroller/visible-rows-keep-their-row", "status": "pass"},
+		{"id": "virtualscroller/reuses-parked-rows-after-regrowth", "status": "pass"},
+		{"id": "virtualscroller/pool-follows-the-size-while-scrolled", "status": "pass"},
 		{"id": "bug/delay-stops-after-it-fired", "status": "pass"},
 		{"id": "bug/portal-inherits-the-layout-at-once", "status": "pass"},
 		{"id": "bug/linegraph-single-value", "status": "pass"},
