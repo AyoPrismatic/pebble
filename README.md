@@ -2,6 +2,8 @@
 > Its changes were made with AI assistance (Claude) and checked against a spec with snapshots of every story (`test/spec.luau`).
 > It is not affiliated with or endorsed by the upstream author. For the original package, use `alicesaidhi/pebble` on Wally.
 >
+> The repository is at `1.0.1` (unpublished). To install the published version from Wally, use
+>
 > ```toml
 > pebble = "ayoprismatic/pebble@^1.0.0"
 > ```

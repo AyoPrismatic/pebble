@@ -1,5 +1,11 @@
 # Changelog
 
+## ayoprismatic/pebble 1.0.1 (unpublished)
+
+- Skip widget border hit tests when the pointer, GUI insets and frame geometry are unchanged.
+- Avoid temporary reactive sources when resizing tablesheet columns.
+- Reuse row index reads when scrolling. The scroller keeps a numeric buffer sized to its largest row pool.
+
 ## ayoprismatic/pebble 1.0.0
 
 Fork of `alicesaidhi/pebble@0.2.0` (ce4ad3b). Same public API, depends on `ayoprismatic/vide`.
