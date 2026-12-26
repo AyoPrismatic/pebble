@@ -1,6 +1,13 @@
 # Changelog
 
-## ayoprismatic/pebble 1.0.1 (unpublished)
+## ayoprismatic/pebble 1.0.2
+
+- Enable strict typing and optimization level 2. Use native code generation for two Oklab color calculations.
+- Compute theme shades on demand and share them across foreground colors. Loading the theme now converts two colors instead of 412.
+- Read line graph data once per update and reuse layout values in rounded frames, widgets, tables and scrollers.
+- Stop a column drag safely if its split disappears. Reject nonpositive row heights before the virtual scroller allocates rows.
+
+## ayoprismatic/pebble 1.0.1
 
 - Skip widget border hit tests when the pointer, GUI insets and frame geometry are unchanged.
 - Avoid temporary reactive sources when resizing tablesheet columns.

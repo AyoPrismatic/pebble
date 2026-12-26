@@ -1,11 +1,11 @@
 > **AI-improved fork.** This is `ayoprismatic/pebble`, a fork of [Pebble](https://github.com/alicesaidhi/pebble) by alicesaidhi.
-> Its changes were made with AI assistance (Claude) and checked against a spec with snapshots of every story (`test/spec.luau`).
+> Its changes were made with AI assistance (Claude and Codex) and checked against a spec with snapshots of every story (`test/spec.luau`).
 > It is not affiliated with or endorsed by the upstream author. For the original package, use `alicesaidhi/pebble` on Wally.
 >
-> The repository is at `1.0.1` (unpublished). To install the published version from Wally, use
+> To install version `1.0.2` from Wally, add this dependency to `wally.toml`.
 >
 > ```toml
-> pebble = "ayoprismatic/pebble@^1.0.0"
+> pebble = "ayoprismatic/pebble@=1.0.2"
 > ```
 >
 > Every change is listed in [CHANGELOG.md](CHANGELOG.md).
