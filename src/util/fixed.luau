@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 --[[
 
 Returns the getter for a property if any option it reads is a function, or else

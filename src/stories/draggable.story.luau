@@ -1,12 +1,16 @@
+--!strict
+--!optimize 2
+
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local vide = require(script.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.util.bindings)
 local snapping = require(script.Parent.Parent.components.display.snapping)
 
 local create = vide.create
 local source = vide.source
-local changed = vide.changed
+local changed = bindings.changed
 
 return function(target)
 

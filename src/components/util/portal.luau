@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 --[[
 
 portal is used to render a component over other components.
@@ -7,6 +10,7 @@ position properties.
 
 ]]
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 
 local create = vide.create
 local source = vide.source
@@ -34,16 +38,17 @@ local function portal(props: portal)
 
 	local size = source(UDim2.fromScale(1, 1))
 	local position = source(UDim2.fromScale(0, 0))
-	local reference = source(nil :: Configuration?)
+	local reference: Instance?
 
 	-- this will create connections to update the size and position sources
 	effect(function()
-		local object = nearest_gui_base()
+		local object = (nearest_gui_base :: () -> GuiBase2d?)()
 		if not object then return end
 		
 		local function update()
-			size(UDim2.fromOffset(object.AbsoluteSize.X, object.AbsoluteSize.Y))
-			position(UDim2.fromOffset(object.AbsolutePosition.X, object.AbsolutePosition.Y))
+			local bounds, origin = object.AbsoluteSize, object.AbsolutePosition
+			size(UDim2.fromOffset(bounds.X, bounds.Y))
+			position(UDim2.fromOffset(origin.X, origin.Y))
 		end
 
 		update()
@@ -77,22 +82,22 @@ local function portal(props: portal)
 	end))
 
 	-- this is an anchor used to reference what gui base and layer collector to use.
-	return create "Configuration" {
+	return bindings.create "Configuration" {
 		Name = `PortalAnchor:{layout}`,
 
 		AncestryChanged = function()
-			local reference = reference()
-			if not reference then
+			local anchor = reference
+			if not anchor then
 				nearest_gui_base(nil)
 				return
 			end
-			nearest_gui_base(reference:FindFirstAncestorWhichIsA("GuiBase2d"))
-			nearest_layer_collector(reference:FindFirstAncestorWhichIsA("LayerCollector"))
+			nearest_gui_base(anchor:FindFirstAncestorWhichIsA("GuiBase2d"))
+			nearest_layer_collector(anchor:FindFirstAncestorWhichIsA("LayerCollector"))
 		end,
 
 		ref(function(instance)
 			layout += 1
-			reference(instance)
+			reference = instance
 			nearest_gui_base(instance:FindFirstAncestorWhichIsA("GuiBase2d"))
 			nearest_layer_collector(instance:FindFirstAncestorWhichIsA("LayerCollector"))
 		end)

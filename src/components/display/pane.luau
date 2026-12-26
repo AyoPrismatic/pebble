@@ -1,4 +1,8 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 local theme = require(script.Parent.Parent.Parent.util.theme)
 local list = require(script.Parent.Parent.util.list)
 local padding = require(script.Parent.Parent.util.padding)
@@ -14,7 +18,7 @@ type props = {
 
 	size: can<UDim2>?,
 	position: can<UDim2>?,
-	anchorpoint: can<UDim2>?,
+	anchorpoint: can<Vector2>?,
 	layoutorder: can<number>?,
 	automaticsize: can<Enum.AutomaticSize>?,
 
@@ -39,11 +43,12 @@ return function(props: props)
 		create "UICorner" {
 			CornerRadius = UDim.new(0, 8)
 		},
-		create "UIStroke" {
+		bindings.create "UIStroke" {
 			Color = theme.bg[-3]
 		},
 		show(function()
-			return if read(props.name) then #read(props.name) > 0 else false
+			local name = read(props.name) :: string?
+			return name ~= nil and #name > 0
 		end, function()
 			return background {
 				size = UDim2.new(),

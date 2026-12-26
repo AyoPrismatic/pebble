@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
 local theme = require(script.Parent.Parent.Parent.util.theme)
 local container = require(script.Parent.Parent.util.container)
@@ -12,7 +15,7 @@ type props = {
 
 	position: can<UDim2>?,
 	size: can<UDim2>?,
-	anchorpoint: can<UDim2>?,
+	anchorpoint: can<Vector2>?,
 
 	values: () -> {number},
 	max: can<number>?,
@@ -45,7 +48,7 @@ return function(props: props)
 
 		ClipsDescendants = true,
 
-		indexes(props.values, function(value, index)
+		indexes(props.values, function(value: () -> number, index: number)
 			
 			return create "Frame" {
 				AutoLocalize = false,
@@ -54,7 +57,7 @@ return function(props: props)
 					return UDim2.fromScale((index - 1) / total(), 1)
 				end,
 				Size = function()
-					local max = read(max)
+					local max = read(max) :: number
 					return UDim2.fromScale(
 						1/total(),
 						if max == 0 then 0 else value() / max

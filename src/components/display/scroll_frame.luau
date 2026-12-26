@@ -1,9 +1,13 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 local theme = require(script.Parent.Parent.Parent.util.theme)
 
 local create = vide.create
 
-type props = vide.vScrollingFrame
+type props = bindings.ScrollProps
 
 return function(props: props)
 

@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.vide)
 local background = require(script.Parent.Parent.components.display.background)
 local padding = require(script.Parent.Parent.components.util.padding)

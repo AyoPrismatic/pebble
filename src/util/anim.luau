@@ -1,7 +1,9 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.vide)
 local reduced_motion = require(script.Parent.reduced_motion)
 
-local source = vide.source
 local spring = vide.spring
 local untrack = vide.untrack
 

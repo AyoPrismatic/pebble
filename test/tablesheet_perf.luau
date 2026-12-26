@@ -1,4 +1,6 @@
---!nocheck
+--!strict
+--!optimize 2
+
 -- Cell widths of the tablesheet, edge columns included, through drags and column changes.
 -- From the repo root after `wally install`: `lune run test/tablesheet_perf` (STRICT=1 too).
 
@@ -42,7 +44,7 @@ local function columns_of(count)
 	return columns
 end
 
-local function widths(sheet, expected, label)
+local function widths(sheet: H.Proxy, expected: {number}, label: string)
 	for column, width in expected do
 		local cell = sheet:FindFirstChild(`cell{column}`, true)
 		local scale = cell.Size.X.Scale
@@ -50,11 +52,12 @@ local function widths(sheet, expected, label)
 	end
 end
 
-local function sheet_test(id, count, run)
+type Columns = ({{string}}) -> ()
+local function sheet_test(id: string, count: number, run: (H.Proxy, Columns, {string}) -> ())
 	H.test(id, function()
 		local columns = vide.source(columns_of(count))
-		local calls = {}
-		local sheet
+		local calls: {string} = {}
+		local sheet: H.Proxy
 		local destroy = vide.root(function()
 			sheet = pebble.tablesheet({
 				columns = columns,
@@ -72,20 +75,22 @@ local function sheet_test(id, count, run)
 		end)
 		local ok, err = pcall(run, sheet, columns, calls)
 		destroy()
-		assert(ok, err)
+		assert(ok, tostring(err))
 	end)
 end
 
-local function drag(sheet, from, to)
-	local bar
+local function drag(sheet: H.Proxy, from: number, to: number, whileDown: (() -> ())?)
+	local bar: H.Proxy?
 	for _, descendant in sheet:GetDescendants() do
 		if descendant:IsA("TextButton") and #descendant.MouseButton1Down.list > 0 then
 			bar = descendant
 			break
 		end
 	end
+	assert(bar, "missing resize bar")
 	mouse = from
 	H.fire(bar.MouseButton1Down, from)
+	if whileDown then whileDown() end
 	mouse = to
 	H.fire(H.services.RunService.Heartbeat, 1 / 60)
 	H.fire(bar.MouseButton1Up)
@@ -100,6 +105,16 @@ sheet_test("tablesheet/drag-both-edge-columns", 5, function(sheet, _, calls)
 	H.fire(sheet:FindFirstChild("cell5", true).Activated)
 	H.fire(sheet:FindFirstChild("cell1", true).MouseButton2Click)
 	assert(table.concat(calls, ",") == "left/5/3,right/1/3", table.concat(calls, ","))
+end)
+
+sheet_test("tablesheet/removed-split-during-drag", 3, function(sheet, columns)
+	drag(sheet, 267, 310, function()
+		columns(columns_of(1))
+	end)
+	widths(sheet, { 1 }, "after removing the split")
+	columns(columns_of(2))
+	drag(sheet, 200, 150)
+	widths(sheet, { 0.375, 0.625 }, "next drag")
 end)
 
 sheet_test("tablesheet/single-column", 1, function(sheet)

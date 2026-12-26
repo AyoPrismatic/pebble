@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 --------------------------------------------------------------------------------
 -- videx/store.luau
 --------------------------------------------------------------------------------
@@ -35,7 +38,7 @@ function Store.new<T, U>(
 
     setmetatable(internal_proxy, {
         __index = function(_, index)
-            return sources[index]()
+            return (sources[index] :: () -> unknown)()
         end,
         __newindex = function(_, index, value)
             sources[index](value)
@@ -48,7 +51,7 @@ function Store.new<T, U>(
         __index = function(_, index)
             local src = sources[index]
             if src == nil then error(`invalid index {index}`, 2) end
-            return src()
+            return (src :: () -> unknown)()
         end,
 
         __newindex = function(_, index, value)
@@ -87,7 +90,7 @@ function Store.new_deep<T, U>(
 
     for key, value in initial_state :: any do
         if type(value) == "table" then
-            main[key] = Store.new_deep(value, mutations :: any)
+            (main :: {[string]: unknown})[key] = Store.new_deep(value, mutations :: any)
         end
     end
 

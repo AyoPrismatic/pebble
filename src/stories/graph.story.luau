@@ -1,6 +1,10 @@
+--!strict
+--!optimize 2
+
 local RunService = game:GetService("RunService")
 
 local vide = require(script.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.util.bindings)
 local bargraph = require(script.Parent.Parent.components.graph.bargraph)
 local linegraph = require(script.Parent.Parent.components.graph.linegraph)
 local list = require(script.Parent.Parent.components.util.list)
@@ -29,7 +33,7 @@ return function(target)
 	
 				size = UDim2.new(1, -8, 0, 200),
 
-				vide.create "UIStroke" {}
+				bindings.create "UIStroke" {}
 			},
 
 			bargraph {
@@ -39,7 +43,7 @@ return function(target)
 				size = UDim2.new(1, -8, 0, 200),
 
 				
-				vide.create "UIStroke" {}
+				bindings.create "UIStroke" {}
 			},
 
 		}

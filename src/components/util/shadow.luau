@@ -1,6 +1,8 @@
-local vide = require(script.Parent.Parent.Parent.Parent.vide)
+--!strict
+--!optimize 2
 
-local create = vide.create
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
+
 
 type can<T> = T | () -> T
 type props = {
@@ -10,7 +12,7 @@ type props = {
 
 return function(props: props)
 	
-	return create "UIStroke" {
+	return bindings.create "UIStroke" {
 
 		Thickness = 2,
 		Color = Color3.new(0, 0, 0),

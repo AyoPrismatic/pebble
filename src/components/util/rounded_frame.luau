@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 --[[
 
 rounded_frame is a special kind of frame with UICorner controls for every
@@ -6,11 +9,12 @@ single corner.
 ]]
 
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 local fixed = require(script.Parent.Parent.Parent.util.fixed)
 local container = require(script.Parent.container)
 
 local create = vide.create
-local read = vide.read
+local read = vide.read :: (UDim | () -> UDim) -> UDim
 
 type can<T> = T | () -> T
 type rounded_frame = {
@@ -26,7 +30,7 @@ type rounded_frame = {
 
 	color: can<Color3>?,
 
-	layout: vide.vFrame?,
+	layout: bindings.FrameProps?,
 
 	[number]: any,
 }
@@ -95,18 +99,20 @@ local function rounded_frame(props: rounded_frame)
 				Name = "FrameLeft",
 
 				Size = fixed(function()
+					local a, b = read(topleft), read(bottomleft)
 					return UDim2.new(
 						0.5,
 						0,
-						1 - read(topleft).Scale - read(bottomleft).Scale,
-						- (read(topleft).Offset + read(bottomleft).Offset)
+						1 - a.Scale - b.Scale,
+						- (a.Offset + b.Offset)
 					)
 				end, topleft, bottomleft),
 				Position = fixed(function()
+					local a, b = read(topleft), read(bottomleft)
 					return UDim2.new(
 						0, 0,
-						0.5 + read(topleft).Scale / 2 - read(bottomleft).Scale / 2,
-						0 + read(topleft).Offset / 2 - read(bottomleft).Offset / 2
+						0.5 + a.Scale / 2 - b.Scale / 2,
+						0 + a.Offset / 2 - b.Offset / 2
 					)
 				end, topleft, bottomleft),
 				AnchorPoint = Vector2.new(0, 0.5),
@@ -120,18 +126,20 @@ local function rounded_frame(props: rounded_frame)
 				AutoLocalize = false,
 
 				Size = fixed(function()
+					local a, b = read(topright), read(bottomright)
 					return UDim2.new(
 						0.5,
 						0,
-						1 - read(topright).Scale - read(bottomright).Scale,
-						- (read(topright).Offset + read(bottomright).Offset)
+						1 - a.Scale - b.Scale,
+						- (a.Offset + b.Offset)
 					)
 				end, topright, bottomright),
 				Position = fixed(function()
+					local a, b = read(topright), read(bottomright)
 					return UDim2.new(
 						1, 0,
-						0.5 + read(topright).Scale / 2 - read(bottomright).Scale / 2,
-						0 + read(topright).Offset / 2 - read(bottomright).Offset / 2
+						0.5 + a.Scale / 2 - b.Scale / 2,
+						0 + a.Offset / 2 - b.Offset / 2
 					)
 				end, topright, bottomright),
 				AnchorPoint = Vector2.new(1, 0.5),
@@ -145,17 +153,19 @@ local function rounded_frame(props: rounded_frame)
 				AutoLocalize = false,
 
 				Size = fixed(function()
+					local a, b = read(topleft), read(topright)
 					return UDim2.new(
-						1 - read(topleft).Scale - read(topright).Scale,
-						- (read(topleft).Offset + read(topright).Offset),
+						1 - a.Scale - b.Scale,
+						- (a.Offset + b.Offset),
 						0.5,
 						0
 					)
 				end, topleft, topright),
 				Position = fixed(function()
+					local a, b = read(topleft), read(topright)
 					return UDim2.new(
-						0.5 + read(topleft).Scale / 2 - read(topright).Scale / 2,
-						0 + read(topleft).Offset / 2 - read(topright).Offset / 2,
+						0.5 + a.Scale / 2 - b.Scale / 2,
+						0 + a.Offset / 2 - b.Offset / 2,
 						0, 0
 					)
 				end, topleft, topright),
@@ -170,17 +180,19 @@ local function rounded_frame(props: rounded_frame)
 				AutoLocalize = false,
 
 				Size = fixed(function()
+					local a, b = read(bottomleft), read(bottomright)
 					return UDim2.new(
-						1 - read(bottomleft).Scale - read(bottomright).Scale,
-						- (read(bottomleft).Offset + read(bottomright).Offset),
+						1 - a.Scale - b.Scale,
+						- (a.Offset + b.Offset),
 						0.5,
 						0
 					)
 				end, bottomleft, bottomright),
 				Position = fixed(function()
+					local a, b = read(bottomleft), read(bottomright)
 					return UDim2.new(
-						0.5 + read(bottomleft).Scale / 2 - read(bottomright).Scale / 2,
-						0 + read(bottomleft).Offset / 2 - read(bottomright).Offset / 2,
+						0.5 + a.Scale / 2 - b.Scale / 2,
+						0 + a.Offset / 2 - b.Offset / 2,
 						1, 0
 					)
 				end, bottomleft, bottomright),

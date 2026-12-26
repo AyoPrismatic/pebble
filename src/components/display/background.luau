@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
 local theme = require(script.Parent.Parent.Parent.util.theme)
 
@@ -9,7 +12,7 @@ type can<T> = (() -> T) | T
 type Background = {
     position: can<UDim2>?,
     size: can<UDim2>?,
-    anchorpoint: can<UDim2>?,
+    anchorpoint: can<Vector2>?,
     automaticsize: can<Enum.AutomaticSize>?,
 
     layoutorder: can<number>?,
@@ -36,8 +39,8 @@ return function(props: Background)
 
         BackgroundColor3 = function()
             return
-                if read(props.accent) then theme.acc[read(props.depth) or 0]()
-                else theme.bg[read(props.depth) or 0]()
+                if read(props.accent) then theme.acc[(read(props.depth) :: number?) or 0]()
+                else theme.bg[(read(props.depth) :: number?) or 0]()
         end,
 
         unpack(props)

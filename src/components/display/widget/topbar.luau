@@ -1,5 +1,9 @@
+--!strict
+--!optimize 2
+
 
 local vide = require(script.Parent.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.Parent.util.bindings)
 local theme = require(script.Parent.Parent.Parent.Parent.util.theme)
 local list = require(script.Parent.Parent.Parent.util.list)
 local padding = require(script.Parent.Parent.Parent.util.padding)
@@ -8,11 +12,11 @@ local typography = require(script.Parent.Parent.typography)
 
 local create = vide.create
 local source = vide.source
-local changed = vide.changed
+local changed = bindings.changed
 local spring = vide.spring
 local show = vide.show
 
-type Source<T> = vide.Source<T>
+type Source<T> = bindings.Source<T>
 type props = {
 
 	title: (string | () -> string)?,
@@ -22,7 +26,7 @@ type props = {
 	radius: () -> UDim,
 
 	dragging: Source<boolean>,
-	offset: (new: Vector2) -> (),
+	offset: Source<Vector2>,
 
 	[any]: any,
 }
@@ -41,7 +45,7 @@ return function(props: props)
 	return rounded_frame {
 
 		name = "Topbar",
-	
+
 		size = UDim2.new(1, 0, 0, 48),
 		color = theme.bg[3],
 
@@ -53,9 +57,9 @@ return function(props: props)
 			AutoLocalize = false,
 			BackgroundTransparency = 1,
 			ZIndex = 1000,
-	
+
 			changed("AbsolutePosition", absolute_position),
-	
+
 			MouseButton1Down = function(x, y)
 				offset(absolute_position() - Vector2.new(x, y))
 				dragging(true)
@@ -65,18 +69,18 @@ return function(props: props)
 				VerticalAlignment = Enum.VerticalAlignment.Center,
 				HorizontalFlex = Enum.UIFlexAlignment.Fill,
 			},
-	
+
 			padding {
 				x = UDim.new(0, 16)
 			},
-	
+
 			list {
 				spacing = UDim.new(),
 
 				typography {
 					size = UDim2.fromScale(1, 0),
 					text = props.title,
-					
+
 					xalignment = Enum.TextXAlignment.Left,
 					truncate = Enum.TextTruncate.SplitWord,
 					textsize = 20,
@@ -89,11 +93,10 @@ return function(props: props)
 					return typography {
 						size = UDim2.fromScale(1, 0),
 						text = props.subtitle,
-						bold = true,
-						
+
 						xalignment = Enum.TextXAlignment.Left,
 						truncate = Enum.TextTruncate.SplitWord,
-	
+
 						textsize = 16,
 					}
 				end)
@@ -104,7 +107,7 @@ return function(props: props)
 				return create "ImageButton" {
 
 					Size = UDim2.fromOffset(32, 32),
-	
+
 					BackgroundColor3 = spring(function()
 						return if gui_state() == Enum.GuiState.Hover then
 							theme.bg[5]()
@@ -113,37 +116,37 @@ return function(props: props)
 						else
 							theme.bg[3]()
 					end, 0.1),
-	
+
 					changed("GuiState", gui_state),
-	
-					Activated = props.bind_to_close,
-	
+
+					Activated = props.bind_to_close :: ((InputObject, number) -> ())?,
+
 					create "UICorner" {
 						CornerRadius = UDim.new(1, 0)
 					},
-	
+
 					create "ImageLabel" {
 						Size = UDim2.fromOffset(24, 24),
 						Position = UDim2.fromScale(0.5, 0.5),
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						AutoLocalize = false,
-	
+
 						BackgroundTransparency = 1,
 
 						ImageColor3 = theme.fg_on_bg_high[3],
-	
+
 						Image = "rbxassetid://10747384394",
-	
+
 					},
-	
-					create "UIFlexItem" {
+
+					bindings.create "UIFlexItem" {
 						FlexMode = Enum.UIFlexMode.Custom,
 						ShrinkRatio = 0
 					}
-	
+
 				}
 			end)
-	
+
 		}
 
 	}

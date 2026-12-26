@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 --[[
 
 Creates a container for a list of elements.
@@ -18,7 +21,7 @@ type layout = {
 	spacing: can<number | UDim>?,
 	wraps: can<boolean>?,
 
-	[number]: Instance
+	[number]: unknown
 }
 
 local function layout(props: layout)
@@ -29,7 +32,7 @@ local function layout(props: layout)
 		
 		create "UIListLayout" {
 			Padding = function()
-				local spacing: number | UDim? = read(props.spacing)
+				local spacing: number | UDim? = read(props.spacing) :: (number | UDim)?
 				
 				return if typeof(spacing) == "number" then
 					UDim.new(0, spacing)

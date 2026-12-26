@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 --[[
 
 Implements a form of dependency injection to save the need from passing data
@@ -42,7 +45,8 @@ end
 local function consume<T>(context: Context<T>): T
 	local thread = coroutine.running()
 	local value = context._values[thread]
-	return if value == nil then context.default_value else value
+	if value == nil then return context.default_value end
+	return value :: T
 end
 
 local function create_context<T>(default_value: T?): Context<T>

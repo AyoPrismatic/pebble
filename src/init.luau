@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 local accordion = require(script.components.display.accordion)
 local background = require(script.components.display.background)
 local checkbox = require(script.components.display.checkbox)

@@ -1,5 +1,5 @@
---!nolint
 --!strict
+--!optimize 2
 -- Oklab C implementation provided by Björn Ottosson:
 --     https://bottosson.github.io/posts/gamutclipping/
 -- Luau port and Roblox/Lch extensions by Elttob:
@@ -53,6 +53,7 @@ end
 -- Finds the maximum saturation possible for a given hue that fits in sRGB.
 -- Saturation here is defined as S = C/L
 -- a and b must be normalised so a^2 + b^2 == 1
+@native
 function Oklab.compute_max_saturation(
 	a: number,
 	b: number
@@ -134,6 +135,7 @@ end
 -- L = L0 * (1 - t) + t * L1;
 -- C = t * C1;
 -- a and b must be normalized so a^2 + b^2 == 1
+@native
 function Oklab.find_gamut_intersection(
 	a: number,
 	b: number,
@@ -202,12 +204,12 @@ function Oklab.find_gamut_intersection(
 				local u_g = g1 / (g1 * g1 - 0.5 * g * g2)
 				local t_g = -g * u_g
 
-				local b = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s - 1
+				local blue = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s - 1
 				local b1 = -0.0041960863 * ldt - 0.7034186147 * mdt + 1.7076147010 * sdt
 				local b2 = -0.0041960863 * ldt2 - 0.7034186147 * mdt2 + 1.7076147010 * sdt2
 
-				local u_b = b1 / (b1 * b1 - 0.5 * b * b2)
-				local t_b = -b * u_b
+				local u_b = b1 / (b1 * b1 - 0.5 * blue * b2)
+				local t_b = -blue * u_b
 
 				t_r = if u_r >= 0 then t_r else math.huge
 				t_g = if u_g >= 0 then t_g else math.huge
@@ -284,7 +286,7 @@ function Oklab.gamut_clip_project_to_L_cusp(
 	local b_ = lab.Z / C
 
 	-- The cusp is computed here and in find_gamut_intersection, an optimised solution would only compute it once.
-	local L_cusp, C_cusp = Oklab.find_cusp(a_, b_)
+	local L_cusp = Oklab.find_cusp(a_, b_)
 
 	local L0 = L_cusp
 
@@ -298,12 +300,12 @@ end
 
 function Oklab.gamut_clip_adaptive_L0_0_5(
 	rgb: Vector3,
-	alpha: number?
+	alpha_override: number?
 ): Vector3
 	if rgb.X <= 1 and rgb.Y <= 1 and rgb.Z <= 1 and rgb.X >= 0 and rgb.Y >= 0 and rgb.Z >= 0 then
 		return rgb
 	end
-	local alpha = alpha or 0.05
+	local alpha = alpha_override or 0.05
 
 	local lab = Oklab.linear_srgb_to_oklab(rgb)
 
@@ -326,12 +328,12 @@ end
 
 function Oklab.gamut_clip_adaptive_L0_L_cusp(
 	rgb: Vector3,
-	alpha: number?
+	alpha_override: number?
 ): Vector3
 	if rgb.X < 1 and rgb.Y < 1 and rgb.Z < 1 and rgb.X > 0 and rgb.Y > 0 and rgb.Z > 0 then
 		return rgb
 	end
-	local alpha = alpha or 0.05
+	local alpha = alpha_override or 0.05
 
 	local lab = Oklab.linear_srgb_to_oklab(rgb)
 
@@ -342,7 +344,7 @@ function Oklab.gamut_clip_adaptive_L0_L_cusp(
 	local b_ = lab.Z / C
 
 	-- The cusp is computed here and in find_gamut_intersection, an optimized solution would only compute it once.
-	local L_cusp, C_cusp = Oklab.find_cusp(a_, b_)
+	local L_cusp = Oklab.find_cusp(a_, b_)
 
 	local Ld = L - L_cusp
 	local k = 2 * (if Ld > 0 then 1 - L_cusp else L_cusp)
@@ -400,11 +402,11 @@ function Oklab.linear_srgb_to_color3(
 			component_to_gamma(c.Z)
 		)
 	else
-		local c = Oklab.default_gamut_clip(c)
+		local clipped = Oklab.default_gamut_clip(c)
 		return Color3.new(
-			math.clamp(component_to_gamma(c.X), 0, 1),
-			math.clamp(component_to_gamma(c.Y), 0, 1),
-			math.clamp(component_to_gamma(c.Z), 0, 1)
+			math.clamp(component_to_gamma(clipped.X), 0, 1),
+			math.clamp(component_to_gamma(clipped.Y), 0, 1),
+			math.clamp(component_to_gamma(clipped.Z), 0, 1)
 		)
 	end
 

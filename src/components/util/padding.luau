@@ -1,12 +1,14 @@
+--!strict
+--!optimize 2
+
 --[[
 
 Fast and easy to use padding utility to make controlling padding quick and simple.
 
 ]]
 
-local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 
-local create = vide.create
 
 type can<T> = T | () -> T
 type padding = {
@@ -29,7 +31,7 @@ local function padding(props: padding)
 	local top = props.top or y
 	local bottom = props.bottom or y
 
-	return create "UIPadding" {
+	return bindings.create "UIPadding" {
 		PaddingLeft = left,
 		PaddingRight = right,
 		PaddingTop = top,

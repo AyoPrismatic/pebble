@@ -1,7 +1,7 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.vide)
-local apcaw3 = require(script.Parent.Parent.libraries.apcaw3)
-local oklab = require(script.Parent.Parent.libraries.oklab)
-local oklch = require(script.Parent.Parent.util.oklch)
 local theme = require(script.Parent.Parent.util.theme)
 
 local create = vide.create
@@ -25,7 +25,7 @@ local function color(props: props)
 
 	return create "Frame" {
 
-		Name = props.name,
+		Name = tostring(props.name),
 
 		Size = UDim2.fromOffset(50, 50),
 		LayoutOrder = props.name,
@@ -43,7 +43,7 @@ local function color(props: props)
 			TextSize = 14,
 			Font = Enum.Font.GothamBold,
 			TextColor3 = props.fg_high,
-			Text = props.name,
+			Text = tostring(props.name),
 			
 		},
 
@@ -58,7 +58,7 @@ local function color(props: props)
 			TextSize = 14,
 			Font = Enum.Font.GothamBold,
 			TextColor3 = props.fg_low,
-			Text = props.name,
+			Text = tostring(props.name),
 			
 		},
 

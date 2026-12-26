@@ -1,12 +1,15 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 local anim = require(script.Parent.Parent.Parent.util.anim)
 local theme = require(script.Parent.Parent.Parent.util.theme)
-local typography = require(script.Parent.Parent.display.typography)
 local padding = require(script.Parent.Parent.util.padding)
 
 local create = vide.create
 local source = vide.source
-local changed = vide.changed
+local changed = bindings.changed
 local effect = vide.effect
 local action = vide.action
 local read = vide.read
@@ -16,7 +19,7 @@ type props = {
 
     size: can<UDim2>?,
     position: can<UDim2>?,
-    anchorpoint: can<UDim2>?,
+    anchorpoint: can<Vector2>?,
     
     text: can<string>?,
     placeholder: can<string>?,
@@ -42,11 +45,11 @@ return function(props: props)
 
     local guistate = source(Enum.GuiState.Idle)
     local focused = source(false)
-    local textbox = source() :: vide.Source<TextBox>
+    local textbox = source() :: bindings.Source<TextBox>
     local text = source("")
 
     effect(function()
-        text(read(props.text) or "")
+        text((read(props.text) :: string?) or "")
     end)
 
     local function bg()
@@ -143,13 +146,13 @@ return function(props: props)
                 return if read(props.multiline) then Enum.TextYAlignment.Top else Enum.TextYAlignment.Center
             end,
 
-            action(textbox),
+            action(function(instance) textbox(instance :: TextBox) end),
             changed("Text", text),
-            if props.oninput then changed("Text", props.oninput) else nil
+            if props.oninput then vide.changed("Text", props.oninput) else nil
 
         },
 
-        create "UIStroke" {
+        bindings.create "UIStroke" {
             ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
             
             Color = anim(stroke),

@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
 local anim = require(script.Parent.Parent.Parent.util.anim)
 local fixed = require(script.Parent.Parent.Parent.util.fixed)
@@ -25,7 +28,7 @@ type props = {
 	code: can<boolean>?,
 	disabled: can<boolean>?,
 	
-	text: can<string>,
+	text: can<string>?,
 	textsize: can<number>?,
 
 	visible: can<boolean>?,

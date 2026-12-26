@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 local oklab = require(script.Parent.Parent.libraries.oklab)
 
 --[=[

@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.vide)
 local checkbox = require(script.Parent.Parent.components.display.checkbox)
 local button = require(script.Parent.Parent.components.interactable.button)

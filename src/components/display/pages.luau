@@ -1,7 +1,9 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
-local anim = require(script.Parent.Parent.Parent.util.anim)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 local theme = require(script.Parent.Parent.Parent.util.theme)
-local button = require(script.Parent.Parent.interactable.button)
 local container = require(script.Parent.Parent.util.container)
 local list = require(script.Parent.Parent.util.list)
 local padding = require(script.Parent.Parent.util.padding)
@@ -11,10 +13,9 @@ local typography = require(script.Parent.typography)
 
 local create = vide.create
 local source = vide.source
-local changed = vide.changed
+local changed = bindings.changed
 local indexes = vide.indexes
 local untrack = vide.untrack
-local cleanup = vide.cleanup
 
 type can<T> = T | () -> T
 type props = {
@@ -48,13 +49,12 @@ return function(props: props)
 					FillDirection = Enum.FillDirection.Horizontal
 				},
 	
-				indexes(props.labels, function(value, key)
+				indexes(props.labels, function(value, key: number)
 					local guistate = source(Enum.GuiState.Idle)
 	
 					return rounded_frame {
-						name = key,
+						name = tostring(key),
 						size = UDim2.fromOffset(50, 30),
-						automaticsize = Enum.AutomaticSize.X,
 						topleft = UDim.new(0, 4),
 						topright = UDim.new(0, 4),
 	

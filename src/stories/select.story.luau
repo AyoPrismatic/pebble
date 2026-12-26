@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.vide)
 local select = require(script.Parent.Parent.components.interactable.select)
 

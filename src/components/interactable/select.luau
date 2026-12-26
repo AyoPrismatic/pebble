@@ -1,4 +1,8 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 local theme = require(script.Parent.Parent.Parent.util.theme)
 local scroll_frame = require(script.Parent.Parent.display.scroll_frame)
 local container = require(script.Parent.Parent.util.container)
@@ -9,7 +13,7 @@ local button = require(script.Parent.button)
 
 local create = vide.create
 local source = vide.source
-local changed = vide.changed
+local changed = bindings.changed
 local indexes = vide.indexes
 local spring = vide.spring
 local read = vide.read
@@ -23,7 +27,7 @@ type dropdown = {
 	anchorpoint: can<Vector2>?,
 
 	selected: can<number>,
-	update_selected: (() -> number)?,
+	update_selected: ((number) -> ...unknown)?,
 
 	options: can<{string}>
 }
@@ -31,7 +35,7 @@ type dropdown = {
 local function dropdown(props: dropdown)
 	
 	local selected = props.selected
-	local update_selected = props.update_selected or function() end
+	local update_selected = props.update_selected or function(_index: number) end
 	local options = props.options
 
 	local enabled = source(false)
@@ -51,7 +55,7 @@ local function dropdown(props: dropdown)
 		xalignment = Enum.TextXAlignment.Left,
 
 		text = function()
-			return read(options)[read(selected)] or ""
+			return (read(options) :: {string})[read(selected) :: number] or ""
 		end,
 
 		activated = function()
@@ -127,7 +131,7 @@ local function dropdown(props: dropdown)
 						changed("AbsoluteSize", absolute_size),
 
 						indexes(function()
-							return read(options)
+							return read(options) :: {string}
 						end, function(value, key)
 							return button {
 								size = UDim2.new(1, 0, 0, 30),
@@ -149,7 +153,7 @@ local function dropdown(props: dropdown)
 					}
 				},
 
-				create "UIStroke" {
+				bindings.create "UIStroke" {
 					Color = theme.bg[-3]
 				},
 

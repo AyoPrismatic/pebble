@@ -1,6 +1,8 @@
---!nocheck
+--!strict
+--!optimize 2
+
 -- Pebble spec. Run from the repo root after `wally install`: `lune run test/spec` (optional
--- arg: id filter). There is no upstream suite. Every component and story is mounted on fake
+-- arg: id filter, CODEGEN=1 enables Lune codegen). Every component and story is mounted on fake
 -- instances that use Lune's Roblox reflection database, so a wrong class, property or enum
 -- fails. Layout, text measuring and real input still need Studio. Results: test/tests.json.
 
@@ -8,7 +10,7 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local H = require("./harness")
-local test, known, eq, deepEq, throws = H.test, H.known, H.eq, H.deepEq, H.throws
+local test, eq, deepEq, throws = H.test, H.eq, H.deepEq, H.throws
 
 local roblox = H.reflect()
 local Vector2, UDim2, Enum = roblox.Vector2, roblox.UDim2, roblox.Enum
@@ -34,7 +36,7 @@ H.service("TextService", nil, {
 	GetTextBoundsAsync = function()
 		return Vector2.new(50, 14)
 	end,
-	GetTextSize = function(_, text, size)
+	GetTextSize = function(_, text: string, size: number)
 		return Vector2.new(#text * size / 2, size)
 	end,
 })
@@ -45,8 +47,8 @@ H.globals.os = table.clone(os)
 H.globals.os.time = function()
 	return math.floor(H.scheduler.now) -- draggable.story moves with the clock
 end
-for class, sizes in { GuiObject = true, LayerCollector = true } do
-	H.classes[class] = H.classes[class] or { super = roblox.getReflectionDatabase():GetClass(class).Superclass, events = {}, props = {} }
+for _, class in { "GuiObject", "LayerCollector" } do
+	H.classes[class] = H.classes[class] or { super = assert(roblox.getReflectionDatabase():GetClass(class)).Superclass, events = {}, props = {} }
 	H.classes[class].props.AbsoluteSize = Vector2.new(400, 300)
 	H.classes[class].props.AbsolutePosition = Vector2.new(10, 10)
 end
@@ -80,7 +82,7 @@ vide.strict = process.env.STRICT ~= nil -- STRICT=1 runs everything in Vide's st
 local function screen()
 	return H.instance("ScreenGui", "Screen", H.services.CoreGui)
 end
-local function steps(n)
+local function steps(n: number?)
 	for _ = 1, n or 5 do
 		vide.step(1 / 60)
 		H.step(1 / 60)
@@ -98,11 +100,16 @@ local function connections()
 	return n
 end
 
+type Story = (H.Proxy, H.Proxy) -> () -> ()
+local function getStory(story: H.Proxy): Story
+	local value = H.require(story)
+	return (if type(value) == "function" then value else value.story) :: Story
+end
+
 for _, story in source.stories:GetChildren() do
 	test(`story/{story.Name}`, function()
-		local value = H.require(story)
 		local target, before = screen(), connections()
-		local mount = if type(value) == "function" then value else value.story
+		local mount = getStory(story)
 		local destroy = mount(target, {})
 		steps()
 		eq(#target:GetDescendants() > 0, true, "instances")
@@ -132,7 +139,7 @@ local function dump(instance, depth)
 		local value = d.props[key]
 		local text = if type(value) == "userdata" and H.typeof(value) == "Instance" then value.Name else tostring(value)
 		text = string.gsub(text, "%-?%d+%.%d+", function(number) -- springs settle within a tolerance
-			return (string.gsub(string.format("%.2f", tonumber(number)), "^%-0%.00$", "0.00"))
+			return (string.gsub(string.format("%.2f", assert(tonumber(number))), "^%-0%.00$", "0.00"))
 		end)
 		text = string.gsub(text, "%.00", "")
 		table.insert(parts, `{key}={text}`)
@@ -151,9 +158,8 @@ local recorded = {}
 for _, story in source.stories:GetChildren() do
 	test(`snapshot/{story.Name}`, function()
 		H.scheduler.now = 0
-		local value = H.require(story)
 		local target = screen()
-		local destroy = (if type(value) == "function" then value else value.story)(target, {})
+		local destroy = getStory(story)(target, {})
 		steps(40)
 		-- `Portal:100003` counts up for the whole run
 		local text = string.gsub(dump(target, 0), "Portal(%a*):%d+", "Portal%1")
@@ -176,7 +182,7 @@ end
 
 -- Libraries -----------------------------------------------------------------------------
 
-local function scoped(fn)
+local function scoped(fn: () -> ())
 	return function()
 		local destroy = vide.root(fn)
 		destroy()
@@ -185,7 +191,7 @@ end
 
 test("oklch/reference-colours", function()
 	local oklch = pebble.oklch
-	local function near(color, r, g, b)
+	local function near(color: {R: number, G: number, B: number}, r: number, g: number, b: number)
 		local ok = math.abs(color.R * 255 - r) < 1.5 and math.abs(color.G * 255 - g) < 1.5 and math.abs(color.B * 255 - b) < 1.5
 		eq(ok, true, `{color.R * 255}, {color.G * 255}, {color.B * 255}`)
 	end
@@ -217,6 +223,24 @@ test("theme/palette-follows-the-settings", scoped(function()
 	eq(theme.fg_on_bg_high[0]() ~= light, true)
 	local full = theme.bg[3](true)
 	eq(full.color, theme.bg[3]())
+end))
+
+test("theme/shared-shades-follow-accent", scoped(function()
+	local theme = pebble.theme
+	local original = theme.settings.accent()
+	local shade = theme.acc[3]
+	local low, high = theme.fg_on_acc_low[3], theme.fg_on_acc_high[3]
+	local before = shade(true)
+	eq(shade(false), before.color)
+	eq(table.isfrozen(before), true)
+	theme.settings.accent({ l = 0.8, c = 0.02, h = 0.3, color = before.color })
+	local after = shade(true)
+	eq(after.color, pebble.oklch(0.8 + 0.02 * 3, 0.02, 0.3))
+	eq(low(), pebble.oklch(after.l - 0.4, after.c, after.h))
+	eq(high(), pebble.oklch(after.l - 0.7, after.c, after.h))
+	eq(shade(true), after)
+	theme.settings.accent(original)
+	eq(shade(), before.color)
 end))
 
 test("context/provide-and-consume", function()
@@ -251,9 +275,9 @@ end)
 
 test("store/reads-and-mutations", scoped(function()
 	local Store = H.require(source.libraries.store)
-	local store = Store.new({ count = 1, missing = Store.null }, function(state)
+	local store = Store.new({ count = 1, missing = Store.null }, function(state: {count: number})
 		return {
-			add = function(n)
+			add = function(n: number)
 				state.count += n
 			end,
 		}
@@ -297,12 +321,12 @@ end))
 for seed = 1, 5 do
 	test(`virtualscroller/window-{seed}`, function()
 		local x = seed * 7919
-		local function rand(n)
+		local function rand(n: number)
 			x = (x * 1103515245 + 12345) % 2147483648
 			return (x // 65536) % n + 1
 		end
 		local max_items = vide.source(300)
-		local frame
+		local frame: H.Proxy
 		local destroy = vide.root(function()
 			frame = pebble.virtualscroller({
 				item = function(index)
@@ -332,7 +356,7 @@ for seed = 1, 5 do
 				local container = row:IsA("Frame") and row:FindFirstChild("Item")
 				if container then
 					local label = container:FindFirstChildOfClass("TextLabel")
-					local index = tonumber(label.Text)
+					local index = assert(tonumber(label.Text))
 					if index ~= -1 then
 						eq(rendered[index], nil, `row {index} twice`)
 						rendered[index] = true
@@ -354,8 +378,8 @@ end
 
 -- Findings ------------------------------------------------------------------------------
 
-local function rows(frame)
-	local list = {}
+local function rows(frame: H.Proxy): {H.Proxy}
+	local list: {H.Proxy} = {}
 	for _, row in frame:GetChildren() do
 		if row:IsA("Frame") and row:FindFirstChild("Item") then
 			table.insert(list, row)
@@ -376,6 +400,14 @@ local function scroller(max_items)
 		max_items = max_items,
 	})
 end
+
+test("virtualscroller/rejects-nonpositive-row-height", scoped(function()
+	for _, spacing in { -20, -21 } do
+		throws(function()
+			pebble.virtualscroller({ item_size = 20, separator_size = spacing, item = function() error("unexpected row") end })
+		end, "positive row height")
+	end
+end))
 
 test("bug/virtualscroller-parks-unused-rows", scoped(function()
 	local max_items = vide.source(100)
@@ -403,7 +435,7 @@ local function shown(frame)
 	local by_index = {}
 	for _, row in rows(frame) do
 		-- lihfolk-ignore: findfirstchild-chain rows() only returns rows with an Item; a missing label should fail the test
-		local index = tonumber(row:FindFirstChild("Item"):FindFirstChildOfClass("TextLabel").Text)
+		local index = assert(tonumber(row:FindFirstChild("Item"):FindFirstChildOfClass("TextLabel").Text))
 		if index == -1 then
 			eq(row.Position.Y.Offset, -1000)
 		else
@@ -414,7 +446,7 @@ local function shown(frame)
 	end
 	return by_index
 end
-local function visible(by_index, top, height)
+local function visible(by_index: {H.Proxy}, top: number, height: number)
 	for index = top // 20 + 1, math.ceil((top + height) / 20) do
 		eq(by_index[index] ~= nil, true, `row {index} at {top}, height {height}`)
 	end
@@ -466,7 +498,8 @@ test("virtualscroller/pool-follows-the-size-while-scrolled", scoped(function()
 end))
 
 test("bug/delay-stops-after-it-fired", function()
-	local before, runs, output = connections(), 0, nil
+	local before, runs = connections(), 0
+	local output: () -> {number}
 	local destroy = vide.root(function()
 		local input = vide.source({ 1 })
 		output = H.require(source.libraries.delay)(0.05, input)
@@ -499,6 +532,31 @@ test("bug/portal-inherits-the-layout-at-once", scoped(function()
 	eq(content.Size, UDim2.fromOffset(400, 300))
 	eq(content.Position, UDim2.fromOffset(10, 10))
 	target:Destroy()
+end))
+
+test("linegraph/one-values-read-per-update", scoped(function()
+	local values = vide.source({ 0, 50, 100 })
+	local reads, updates = 0, 0
+	local graph = pebble.linegraph({
+		values = function()
+			reads += 1
+			return values()
+		end,
+		max = function()
+			updates += 1
+			return 100
+		end,
+	})
+	local path = H.data[graph:FindFirstChildOfClass("Path2D")]
+	eq(#path.points, 3)
+	eq(path.points[2].Position.X.Scale, 0.5)
+	values({ 25, 75 })
+	eq(#path.points, 2)
+	eq(path.points[2].Position.X.Scale, 1)
+	eq(path.points[2].Position.Y.Scale, 0.25)
+	values({})
+	eq(#path.points, 0)
+	eq(reads, updates)
 end))
 
 test("bug/linegraph-single-value", scoped(function()
@@ -646,6 +704,48 @@ test("bug/resizeable-bar-moves-the-nearest-split", scoped(function()
 	eq(splits()[1]() > 0.25, true)
 end))
 
+test("widget/focus-release-and-reopen", function()
+	local before = connections()
+	for _ = 1, 2 do
+		local closed, captured, lost = false, false, false
+		local destroy = vide.root(function()
+			local field = pebble.textfield({
+				text = "draft",
+				focuslost = function(text, enter)
+					eq(text, "draft")
+					eq(enter, false)
+					lost = true
+				end,
+			})
+			local box = field:FindFirstChildOfClass("TextBox")
+			H.data[box].methods = {
+				CaptureFocus = function()
+					captured = true
+					H.fire(box.Focused)
+				end,
+			}
+			local widget = pebble.widget({
+				title = "Editor",
+				bind_to_close = function() closed = true end,
+				field,
+			})
+			H.fire(field.Activated)
+			eq(captured, true)
+			H.fire(box.FocusLost, false)
+			eq(lost, true)
+			for _, child in widget:GetDescendants() do
+				if child:IsA("ImageButton") and #child.Activated.list > 0 then
+					H.fire(child.Activated)
+				end
+			end
+			eq(closed, true)
+		end)
+		destroy()
+		steps(1)
+		eq(connections(), before, "connections left after closing")
+	end
+end)
+
 test("bug/textfield-reactive-disabled", scoped(function()
 	local disabled = vide.source(false)
 	local field = pebble.textfield({ disabled = disabled })
@@ -725,7 +825,7 @@ test("bug/select-out-of-range", scoped(function()
 end))
 
 -- A widget of 156x156 with its frame at (200, 200), the mouse is at (mouse.X, mouse.Y) without inset.
-local function resizing(run)
+local function resizing(run: (H.Proxy, (any) -> (), () -> (), () -> ()) -> ())
 	return scoped(function()
 		local mouse = Vector2.new(100, 100)
 		local methods = H.data[H.services.UserInputService].methods
@@ -741,7 +841,7 @@ local function resizing(run)
 			frame.AbsoluteSize = Vector2.new(frame.Size.X.Offset, frame.Size.Y.Offset)
 		end
 		local input = H.services.UserInputService
-		local function event(name, kind)
+		local function event(name: string, kind: string)
 			H.fire(input[name], { UserInputType = Enum.UserInputType[kind], Position = roblox.Vector3.new(mouse.X, mouse.Y, 0) })
 			layout()
 		end

@@ -1,18 +1,22 @@
+--!strict
+--!optimize 2
+
 local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local vide = require(script.Parent.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.Parent.util.bindings)
 local theme = require(script.Parent.Parent.Parent.Parent.util.theme)
 local container = require(script.Parent.Parent.Parent.util.container)
 
 local create = vide.create
 local source = vide.source
 local spring = vide.spring
-local changed = vide.changed
+local changed = bindings.changed
 local cleanup = vide.cleanup
 
-type Source<T> = vide.Source<T>
+type Source<T> = bindings.Source<T>
 type props = {
 
 	resize_range: number,
@@ -77,7 +81,8 @@ return function(props: props)
 
 	-- Only this hit test writes the four resize flags. A stationary pointer
 	-- can still cross a border when the frame or GUI insets change.
-	local last_mouse, last_top, last_bottom, last_position, last_size
+	local last_mouse: Vector2?, last_top: Vector2?, last_bottom: Vector2?
+	local last_position: Vector2?, last_size: Vector2?
 	cleanup(RunService.RenderStepped:Connect(function()
 		if resizing() then return end
 
@@ -109,7 +114,7 @@ return function(props: props)
 
 	return {
 
-		changed("AbsoluteSize", function(value: Vector2)
+		vide.changed("AbsoluteSize", function(value: Vector2)
 			if value.Magnitude == 0 then return end
 			absolute_size(value)
 		end),
@@ -137,7 +142,8 @@ return function(props: props)
 
 				Transparency = gradient,
 				Offset = ypos(spring(function()
-					return (y() - absolute_position().Y - absolute_size().Y / 2) / absolute_size().Y
+					local size = absolute_size().Y
+					return (y() - absolute_position().Y - size / 2) / size
 				end, 0.1)),
 			},
 
@@ -168,7 +174,8 @@ return function(props: props)
 
 				Transparency = gradient,
 				Offset = ypos(spring(function()
-					return (y() - absolute_position().Y - absolute_size().Y / 2) / absolute_size().Y
+					local size = absolute_size().Y
+					return (y() - absolute_position().Y - size / 2) / size
 				end, 0.1)),
 			},
 
@@ -197,7 +204,8 @@ return function(props: props)
 
 				Transparency = gradient,
 				Offset = xpos(spring(function()
-					return (x() - absolute_position().X - absolute_size().X / 2) / absolute_size().X
+					local size = absolute_size().X
+					return (x() - absolute_position().X - size / 2) / size
 				end, 0.1)),
 			},
 
@@ -226,7 +234,8 @@ return function(props: props)
 
 				Transparency = gradient,
 				Offset = xpos(spring(function()
-					return (x() - absolute_position().X - absolute_size().X / 2) / absolute_size().X
+					local size = absolute_size().X
+					return (x() - absolute_position().X - size / 2) / size
 				end, 0.1)),
 			},
 

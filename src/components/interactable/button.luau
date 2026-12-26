@@ -1,4 +1,8 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 local anim = require(script.Parent.Parent.Parent.util.anim)
 local fixed = require(script.Parent.Parent.Parent.util.fixed)
 local theme = require(script.Parent.Parent.Parent.util.theme)
@@ -7,7 +11,7 @@ local padding = require(script.Parent.Parent.util.padding)
 
 local create = vide.create
 local source = vide.source
-local changed = vide.changed
+local changed = bindings.changed
 local show = vide.show
 local read = vide.read
 
@@ -46,7 +50,7 @@ local function optional(option: can<boolean>?, build: () -> Instance): any
     if type(option) == "function" then
         return show(function()
             return option() ~= false
-        end, build)
+        end, function() return build() end)
     end
     return if option ~= false then build() else nil
 end
@@ -93,10 +97,10 @@ return function(props: props)
 
         BackgroundColor3 = anim(bg),
 
-        Activated = props.activated,
+        Activated = props.activated :: ((InputObject, number) -> ())?,
         MouseButton2Click = props.mouse2,
-        MouseButton1Down = props.down,
-        MouseButton1Up = props.up,
+        MouseButton1Down = props.down :: ((number, number) -> ())?,
+        MouseButton1Up = props.up :: ((number, number) -> ())?,
 
         typography {
 
@@ -118,14 +122,14 @@ return function(props: props)
 
             code = props.code,
 
-            create "UIFlexItem" {
+            bindings.create "UIFlexItem" {
                 FlexMode = Enum.UIFlexMode.Fill
             }
 
         },
 
         optional(props.stroke, function()
-            return create "UIStroke" {
+            return bindings.create "UIStroke" {
                 ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 
                 Color = anim(stroke),

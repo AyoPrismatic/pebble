@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 local SA98G = {
 	mainTRC = 2.4,
 	mainTRCencode = 1 / 2.4,
@@ -28,13 +31,9 @@ local function isNaN(n)
 	return n ~= n
 end
 
-local function reverseAPCA(contrast, knownY, knownType, returnAs)
-	if contrast == nil then
-		contrast = 0
-	end
-	if knownY == nil then
-		knownY = 1.0
-	end
+local function reverseAPCA(inputContrast: number?, inputY: number?, knownType: string?, returnAs: string?): boolean | number | {number | string}
+	local contrast = inputContrast or 0
+	local knownY = inputY or 1.0
 	if knownType == nil then
 		knownType = "bg"
 	end
@@ -97,7 +96,7 @@ local function sRGBtoY(sRGBcolor: Color3)
 	local g = sRGBcolor.G
 	local b = sRGBcolor.B
 
-	local function simpleExp(chan)
+	local function simpleExp(chan: number)
 		return math.pow(chan, SA98G.mainTRC)
 	end
 
@@ -108,7 +107,7 @@ local function displayP3toY(rgb: Color3)
 	local mainTRC = 2.4
 	local sRco, sGco, sBco = 0.2289829594805780, 0.6917492625852380, 0.0792677779341829
 
-	local function simpleExp(chan)
+	local function simpleExp(chan: number)
 		return math.pow(chan, mainTRC)
 	end
 
@@ -122,7 +121,7 @@ local function adobeRGBtoY(rgb: Color3)
 	local sGco = 0.6273727497145280
 	local sBco = 0.0752722275740913
 
-	local function simpleExp(chan)
+	local function simpleExp(chan: number)
 		return math.pow(chan / 255.0, mainTRC)
 	end
 
@@ -141,7 +140,6 @@ local function APCAcontrast(txtY, bgY, places)
 
 	local SAPC = 0
 	local outputContrast = 0
-	local polCat = "BoW"
 
 	txtY = (txtY > SA98G.blkThrs) and txtY or txtY + math.pow(SA98G.blkThrs - txtY, SA98G.blkClmp)
 	bgY = (bgY > SA98G.blkThrs) and bgY or bgY + math.pow(SA98G.blkThrs - bgY, SA98G.blkClmp)
@@ -156,7 +154,6 @@ local function APCAcontrast(txtY, bgY, places)
 		outputContrast = (SAPC < SA98G.loClip) and 0.0 or SAPC - SA98G.loBoWoffset
 	else
 		-- should always return negative
-		polCat = "WoB" -- white on black
 
 		SAPC = (math.pow(bgY, SA98G.revBG) - math.pow(txtY, SA98G.revTXT)) * SA98G.scaleWoB
 
@@ -293,25 +290,22 @@ local function fontLookupAPCA(contrast, places: number?)
 	local weightArrayLen = #weightArray
 
 	local returnArray = {tostring(contrast * places // 1 / places), 0, 0, 0, 0, 0, 0, 0, 0, 0}
-	local returnArrayLen = #returnArray
 
-	local contrastArrayAscend = {'lc',0,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,}
-	local contrastArrayLenAsc = #contrastArrayAscend
 
 	-- Lc 45 * 0.2 = 9 and 9 is the index for the row for lc 45
 
 	local tempFont = 777
-	local contrast = math.abs(contrast)
+	contrast = math.abs(contrast)
 	local factor = 0.2
 	local index = contrast == 0 and 1 or bit32.bor(contrast * factor, 0)
 	local w = 0
-	local scoreAdj = (contrast - fontMatrixAscend[index + 1][w + 1]) * factor
+	local scoreAdj = (contrast - (fontMatrixAscend[index + 1][w + 1] :: number)) * factor
 
 	w += 1
 
 	while w < weightArrayLen do
 		w += 1
-		tempFont = fontMatrixAscend[index+1][w+1]
+		tempFont = fontMatrixAscend[index+1][w+1] :: number
 
 		if tempFont > 400 then
 			returnArray[w + 1] = tempFont
@@ -323,9 +317,9 @@ local function fontLookupAPCA(contrast, places: number?)
 			--- interpolation of font size
 
 			if tempFont > 24 then
-				returnArray[w + 1] = math.round(tempFont - (fontDeltaAscend[index + 1][w + 1] * scoreAdj))
+				returnArray[w + 1] = math.round(tempFont - ((fontDeltaAscend[index + 1][w + 1] :: number) * scoreAdj))
 			else
-				returnArray[w + 1] = tempFont - ((2 * fontDeltaAscend[index + 1][w + 1] * scoreAdj // 1) * 0.5)
+				returnArray[w + 1] = tempFont - ((2 * (fontDeltaAscend[index + 1][w + 1] :: number) * scoreAdj // 1) * 0.5)
 		
 			end
 		end

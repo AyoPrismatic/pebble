@@ -1,9 +1,13 @@
+--!strict
+--!optimize 2
+
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 local theme = require(script.Parent.Parent.Parent.util.theme)
 local container = require(script.Parent.Parent.util.container)
 local padding = require(script.Parent.Parent.util.padding)
@@ -16,9 +20,8 @@ local topbar = require(script.topbar)
 local create = vide.create
 local source = vide.source
 local cleanup = vide.cleanup
-local changed = vide.changed
+local changed = bindings.changed
 local reference = vide.action
-local spring = vide.spring
 
 type can<T> = T | () -> T
 type props = {
@@ -38,7 +41,7 @@ type props = {
 local HIGHEST_DISPLAY_ORDER = 100000
 local RESIZE_RANGE = 6
 
-local docks
+local docks: typeof(snapping())
 
 vide.mount(function()
 
@@ -96,7 +99,7 @@ return function(props: props)
 	local can_resize_right = source(false)
 	local can_resize_left = source(false)
 	local resizing = source(false)
-	local ref = source()
+	local ref: Instance
 	local display_order = source(HIGHEST_DISPLAY_ORDER + 1)
 	HIGHEST_DISPLAY_ORDER += 1
 
@@ -140,7 +143,7 @@ return function(props: props)
 		if not dragging() then resizing(true) end
 
 		top = absolute_position()
-		bottom = absolute_position() + absolute_size() - Vector2.new(6, 6) -- the frame is 6 px larger than x_size and y_size
+		bottom = top + absolute_size() - Vector2.new(6, 6) -- the frame is 6 px larger than x_size and y_size
 
 		local player_gui
 		if Players.LocalPlayer and RunService:IsRunning() then
@@ -153,7 +156,7 @@ return function(props: props)
 
 		local objects = player_gui:GetGuiObjectsAtPosition(input.Position.X, input.Position.Y)
 		if #objects == 0 then return end
-		if not objects[1]:IsDescendantOf(ref()) then return end
+		if not objects[1]:IsDescendantOf(ref) then return end
 
 		display_order(HIGHEST_DISPLAY_ORDER + 1)
 		HIGHEST_DISPLAY_ORDER += 1
@@ -185,7 +188,7 @@ return function(props: props)
 		Name = props.title,
 		AutoLocalize = false,
 		DisplayOrder = display_order,
-		reference(ref),
+		reference(function(instance) ref = instance end),
 
 		create "Frame" {
 			AutoLocalize = false,
@@ -247,7 +250,7 @@ return function(props: props)
 						y = UDim.new(0, 8)
 					},
 
-					create "UIFlexItem" {
+					bindings.create "UIFlexItem" {
 						FlexMode = Enum.UIFlexMode.Grow
 					},
 

@@ -1,4 +1,8 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 local theme = require(script.Parent.Parent.Parent.util.theme)
 local button = require(script.Parent.Parent.interactable.button)
 local rounded_frame = require(script.Parent.Parent.util.rounded_frame)
@@ -29,8 +33,8 @@ type table = {
 }
 
 return function(props: table)
-	local sizes = source({})
-	local splits = source({})
+	local sizes = source({} :: { () -> number })
+	local splits = source({} :: {bindings.Source<number>})
 
 	local meaning = derive(function()
 		local t = {}
@@ -90,7 +94,7 @@ return function(props: table)
 		virtualscroller {
 			size = UDim2.fromScale(1, 0),
 
-			create "UIFlexItem" {
+			bindings.create "UIFlexItem" {
 				FlexMode = Enum.UIFlexMode.Grow,
 			},
 
@@ -114,7 +118,7 @@ return function(props: table)
 						Padding = UDim.new(0, 0)
 					},
 
-					create "UIStroke" {
+					bindings.create "UIStroke" {
 						Color = theme.bg[-1],
 					},
 
@@ -155,8 +159,8 @@ return function(props: table)
 			end,
 
 			max_items = function()
-				local value = (props.columns()[1] ~= nil and #props.columns()[1] or 0)
-				return value - 1
+				local first = props.columns()[1]
+				return (if first then #first else 0) - 1
 			end,
 			
 	

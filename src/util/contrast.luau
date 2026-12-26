@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.vide)
 local apcaw3 = require(script.Parent.Parent.libraries.apcaw3)
 local oklch = require(script.Parent.oklch)
@@ -9,7 +12,7 @@ local function min_contrast(options: {
 	size: can<number>,
 	weight: can<number | Font>?,
 	body: can<boolean>?
-})
+}): number | () -> number
 
 	local size = options.size
 	local weight = options.weight or 400
@@ -58,9 +61,9 @@ local function min_contrast(options: {
 			if read(needs_body) then MIN_CONTRAST_BODY
 			else MIN_CONTRAST
 		
-		local row_to_use = matrix_to_use[read(size)]
+		local row_to_use = matrix_to_use[read(size) :: number]
 		if not row_to_use then return NO end
-		local weight: Font | number = read(weight)
+		local weight: Font | number = read(weight) :: (Font | number)
 		local font_weight: number = 400
 
 		if type(weight) == "number" then
@@ -82,7 +85,7 @@ local function unwrap<T>(source: recursive<T>): T
 	local value: recursive<T>
 
 	while type(source) == "function" do
-		source = source()
+		source = (source :: () -> recursive<T>)()
 	end
 
 	value = source
@@ -98,12 +101,12 @@ local function get_appropriate_color(options: {
 }): () -> Color3
 
 	return function()
-		local min_contrast = unwrap(options.min_contrast)
-		local elevation = unwrap(options.elevation) or 0
-		local bg = unwrap(options.background)
+		local min_contrast = unwrap(options.min_contrast) :: number
+		local elevation = (unwrap(options.elevation) :: number?) or 0
+		local bg = unwrap(options.background) :: Color3?
 		
 		if bg == nil then
-			local foreground = unwrap(options.foreground)[1]
+			local foreground = (unwrap(options.foreground) :: {{number}})[1]
 			local l, c, h = unpack(foreground, 1, 3)
 			local l_a, l_c, l_h = unpack(foreground, 4, 6)
 			local color = oklch(
@@ -121,7 +124,7 @@ local function get_appropriate_color(options: {
 		local max = -1
 		local furthest_away = Color3.new()
 		
-		for _, foreground: {number} in unwrap(options.foreground) do
+		for _, foreground: {number} in (unwrap(options.foreground) :: {{number}}) do
 			local l, c, h = unpack(foreground, 1, 3)
 			local l_a, l_c, l_h = unpack(foreground, 4, 6)
 			local color = oklch(

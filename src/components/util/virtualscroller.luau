@@ -1,11 +1,15 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 local scroll_frame = require(script.Parent.Parent.display.scroll_frame)
 local container = require(script.Parent.container)
 
 local create = vide.create
 local source = vide.source
 local values = vide.values
-local changed = vide.changed
+local changed = bindings.changed
 local effect = vide.effect
 local untrack = vide.untrack
 local batch = vide.batch
@@ -15,7 +19,7 @@ type props = {
 
 	size: can<UDim2>?,
 	position: can<UDim2>?,
-	anchorpoint: can<UDim2>?,
+	anchorpoint: can<Vector2>?,
 
 	--- streams in items. when index is -1, should expect to be unused
 	item: (index: () -> number) -> Instance,
@@ -33,7 +37,7 @@ type props = {
 
 return function(props: props)
 
-	local sources: {vide.Source<number>} = {} -- the one list items ever holds
+	local sources: {bindings.Source<number>} = {} -- the one list items ever holds
 	local items = source(sources)
 
 	local absolute_size = source(Vector2.zero)
@@ -42,19 +46,21 @@ return function(props: props)
 	local item_size = props.item_size
 	local separator_size = props.separator_size or 0
 
+	local child_size = item_size + separator_size
+	assert(child_size > 0, "virtualscroller requires a positive row height")
+
 	local item = props.item
 	local separator = props.separator
 
 	local OVERFLOW = 4
 
-	local last_required, last_min, last_max, last_items
+	local last_required: number?, last_min: number?, last_max: number?, last_items: number?
 	local read = {} -- each source's index after the first pass, so the second pass need not call it again
 
 	effect(function()
 		local absolute_size = absolute_size()
 		local canvas_position = canvas_position()
 
-		local child_size = item_size + separator_size
 		local total_required = math.ceil(absolute_size.Y / child_size) + OVERFLOW
 
 		local min_index = math.floor(canvas_position.Y / child_size)
@@ -150,29 +156,29 @@ return function(props: props)
 
 		CanvasSize = function()
 			if props.max_items then
-				return UDim2.fromOffset(0, props.max_items() * (item_size + separator_size))
+				return UDim2.fromOffset(0, props.max_items() * child_size)
 			else
 				local absolute_size = absolute_size()
 				local canvas_position = canvas_position()
-				local child_size = item_size + separator_size
 				local max_index = math.ceil((canvas_position.Y + absolute_size.Y) / child_size) + OVERFLOW
 				return UDim2.fromOffset(0, max_index * child_size)
 			end
 		end,
 
-		values(items, function(index)
+		values(items, function(index: () -> number)
 			return create "Frame" {
-				Name = index,
+				Name = function() return tostring(index()) end,
 				AutoLocalize = false,
 
 				Position = function()
-					if index() == -1 then return UDim2.fromOffset(0, -1000) end
+					local row = index()
+					if row == -1 then return UDim2.fromOffset(0, -1000) end
 					return UDim2.fromOffset(
 						0,
-						(item_size + separator_size) * (index() - 1)
+						child_size * (row - 1)
 					)
 				end,
-				Size = UDim2.new(1, 0, 0, item_size + separator_size),
+				Size = UDim2.new(1, 0, 0, child_size),
 
 				BackgroundTransparency = 1,
 

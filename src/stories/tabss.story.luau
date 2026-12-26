@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.vide)
 local tabs = require(script.Parent.Parent.components.display.pages)
 local typography = require(script.Parent.Parent.components.display.typography)
@@ -13,20 +16,20 @@ return function(target)
 
 				{
 					title = "Home",
-					ui = function()
+					ui = function(): Instance | {Instance}
 						return typography {text = "1"}
 					end
 				},
 
 				{
 					title = "Model",
-					ui = function()
+					ui = function(): Instance | {Instance}
 						return typography {text = "2"}
 					end
 				},
 				{
 					title = "Avatar",
-					ui = function()
+					ui = function(): Instance | {Instance}
 						return typography {text = "3"}
 					end
 				},

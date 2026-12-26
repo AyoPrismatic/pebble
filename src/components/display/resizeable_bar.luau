@@ -1,6 +1,10 @@
+--!strict
+--!optimize 2
+
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 local theme = require(script.Parent.Parent.Parent.util.theme)
 local padding = require(script.Parent.Parent.util.padding)
 local rounded_frame = require(script.Parent.Parent.util.rounded_frame)
@@ -12,7 +16,7 @@ local derive = vide.derive
 local effect = vide.effect
 local cleanup = vide.cleanup
 local indexes = vide.indexes
-local changed = vide.changed
+local changed = bindings.changed
 local untrack = vide.untrack
 
 local MAX_PIXELS_OFFSET = 32
@@ -20,13 +24,16 @@ local MAX_PIXELS_OFFSET = 32
 local BEFORE = source(0)
 local AFTER = source(1)
 
+type Splits = { bindings.Source<number> }
+type MinSizes = { bindings.Source<number>? }
+
 type ResizeableBar = {
     meaning: () -> { string },
-    min_sizes: (() -> { vide.source<number>? })?,
-    sizes: vide.source<{ vide.source<number> }>,
+    min_sizes: (() -> MinSizes)?,
+    sizes: bindings.Source<{ () -> number }>,
     suggested_sizes: { number }?,
 
-    splits: (vide.source<{ vide.source<number> }>)?,
+    splits: bindings.Source<Splits>?,
     base_splits: { number }?
 
 }
@@ -34,7 +41,7 @@ type ResizeableBar = {
 return function(props: ResizeableBar)
     local meaning = props.meaning
 	local sizes = props.sizes
-	local min_sizes = props.min_sizes or source({}) :: never
+	local min_sizes: () -> MinSizes = props.min_sizes or source({} :: MinSizes)
     local suggested_sizes = props.suggested_sizes or {}
 
 	local absolute_size = source(Vector2.one)
@@ -44,33 +51,32 @@ return function(props: ResizeableBar)
 		return #meaning()
 	end)
 
-	local splits = props.splits or source {}
-	local total_columns = derive(function()
-		return #props.meaning()
-	end)
+	local splits: bindings.Source<Splits> = props.splits or source({} :: Splits)
 
-	effect(function(previous)
-		local new = {}
+	effect(function(previous: Splits)
+		local new: Splits = {}
+		local count = total()
 
-		for i = 1, total_columns() - 1 do
-			local old_split = vide.read(previous and previous[i] or nil)
-			new[i] = source(math.min(if old_split and old_split ~= 1 then old_split else suggested_sizes[i] or 1, i / total_columns()))
+		for i = 1, count - 1 do
+			local old_split = if previous[i] then previous[i]() else nil
+			new[i] = source(math.min(if old_split and old_split ~= 1 then old_split else suggested_sizes[i] or 1, i / count))
 		end
 
 		splits(new)
 		return new
-	end)
+	end, {} :: Splits)
 
-	for i, split in (props.base_splits :: never) or {} do
-		if splits()[i] then splits()[i](split) end
+	for i, split in props.base_splits or {} do
+		local update = splits()[i]
+		if update then update(split) end
 	end
 
 	local function get_size(index: number)
-		local split_before = splits()[index - 1] or BEFORE :: never
-		local split_after = splits()[index] or AFTER :: never
+		local current = splits()
+		local split_before: () -> number = current[index - 1] or BEFORE
+		local split_after: () -> number = current[index] or AFTER
 
-		local size = split_after() - split_before()
-		return size
+		return split_after() - split_before()
 	end
 
 	local function get_min_size(i: number)
@@ -79,7 +85,7 @@ return function(props: ResizeableBar)
 	end
 
 	effect(function()
-		local new = setmetatable({}, {
+		local new = setmetatable({} :: {() -> number}, {
 			__index = function()
 				return function() return 0 end
 			end,
@@ -94,7 +100,7 @@ return function(props: ResizeableBar)
 			end)
 		end
 
-		sizes(new :: any)
+		sizes(new)
 	end)
 
 	local down = false
@@ -169,7 +175,12 @@ return function(props: ResizeableBar)
                 down = UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) == true
     
                 local relative = x / absolute_size().X
-                local current = splits()[updating]()
+                local active = splits()[updating]
+                if not active then
+                    down = false
+                    return
+                end
+                local current = active()
                 local left_to_move = relative - current
     
                 if left_to_move > 0 then
@@ -180,7 +191,8 @@ return function(props: ResizeableBar)
                         local new_size = math.max(size - left_to_move, min_size)
                         local difference = size - new_size
     
-                        splits()[i](splits()[i]() + difference)
+                        local split = splits()[i]
+                        split(split() + difference)
                         left_to_move -= difference
     
                         if left_to_move == 0 then break end
@@ -194,7 +206,8 @@ return function(props: ResizeableBar)
                         local new_size = math.max(size + left_to_move, min_size)
                         local difference = new_size - size
     
-                        splits()[i](splits()[i]() + difference)
+                        local split = splits()[i]
+                        split(split() + difference)
                         --assert((new_size + difference) == get_size(i - 1))
                         left_to_move -= difference
     

@@ -1,4 +1,8 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.util.bindings)
 local background = require(script.Parent.Parent.components.display.background)
 local container = require(script.Parent.Parent.components.util.container)
 local padding = require(script.Parent.Parent.components.util.padding)
@@ -45,7 +49,7 @@ return function(target)
 						Position = UDim2.new(0.5, 0, 1, -2),
 						AnchorPoint = Vector2.new(0.5, 1),
 
-						vide.create "UIStroke" {
+						bindings.create "UIStroke" {
 							vide.create "UIGradient" {
 								Transparency = NumberSequence.new({
 									NumberSequenceKeypoint.new(0, 1),
@@ -67,7 +71,7 @@ return function(target)
 						Position = UDim2.new(0.5, 0, 0, 2),
 						AnchorPoint = Vector2.new(0.5, 0),
 
-						vide.create "UIStroke" {
+						bindings.create "UIStroke" {
 							Color = Color3.new(1, 1, 1),
 							vide.create "UIGradient" {
 								Transparency = NumberSequence.new({

@@ -1,4 +1,6 @@
---!nocheck
+--!strict
+--!optimize 2
+
 -- A/B bench, medians: BASE=<directory with another copy of src> vs src. From the repo root
 -- after `wally install`: `BASE=<dir> lune run test/benches/review_bench [case filter]`.
 -- Both copies use the same installed Vide. Instances are fakes, much cheaper than the engine's,
@@ -7,7 +9,7 @@
 local process = require("@lune/process")
 local H = require("../harness")
 local roblox = H.reflect()
-local Vector2, UDim2, UDim = roblox.Vector2, roblox.UDim2, roblox.UDim
+local Vector2, UDim = roblox.Vector2, roblox.UDim
 H.env.server, H.env.client = false, true
 H.service("UserInputService", { "InputBegan", "InputChanged", "InputEnded" }, {
 	GetMouseLocation = function()
@@ -36,8 +38,9 @@ base.vide.strict, now.vide.strict = false, false
 base.vide.step(0)
 now.vide.step(0)
 
-local function mounted(count, component)
-	return function(impl)
+type Implementation = typeof(base)
+local function mounted(count: number, component: (Implementation, number) -> ...unknown)
+	return function(impl: Implementation)
 		local destroy = impl.vide.root(function()
 			for i = 1, count do
 				component(impl, i)
@@ -47,7 +50,7 @@ local function mounted(count, component)
 	end
 end
 local function none() end
-local function tablesheet(impl)
+local function tablesheet(impl: Implementation): H.Proxy
 	local columns = {}
 	for column = 1, 5 do
 		columns[column] = {}
@@ -68,7 +71,7 @@ end
 H.bench(base, now, {
 	{
 		"tablesheet: drag first split, 200 frames",
-		function(impl)
+		function(impl: Implementation)
 			return impl.vide.root(function()
 				local sheet = tablesheet(impl)
 				for _, child in sheet:GetDescendants() do
@@ -97,7 +100,7 @@ H.bench(base, now, {
 	{
 		"read 41 theme colours x50",
 		none,
-		function(impl)
+		function(impl: Implementation)
 			for _ = 1, 50 do
 				for depth = -20, 20 do
 					impl.pebble.theme.fg_on_bg_high[depth]()
@@ -105,7 +108,7 @@ H.bench(base, now, {
 			end
 		end,
 	},
-	{ "create 3000 animated colours", none, mounted(3000, function(impl)
+	{ "create 3000 animated colours", none, mounted(3000, function(impl: Implementation)
 		impl.pebble.anim(impl.pebble.theme.bg[0])
 	end) },
 	{ "mount 300 typography", none, mounted(300, function(impl, i)
@@ -117,19 +120,19 @@ H.bench(base, now, {
 	{ "mount 200 panes", none, mounted(200, function(impl, i)
 		impl.pebble.pane({ name = `pane {i}` })
 	end) },
-	{ "mount 100 rounded frames", none, mounted(100, function(impl)
+	{ "mount 100 rounded frames", none, mounted(100, function(impl: Implementation)
 		impl.pebble.rounded_frame({ color = impl.pebble.theme.bg[3], topleft = UDim.new(0, 4) })
 	end) },
-	{ "mount 20 selects", none, mounted(20, function(impl)
+	{ "mount 20 selects", none, mounted(20, function(impl: Implementation)
 		impl.pebble.select({ selected = impl.vide.source(1), options = { "a", "b", "c" } })
 	end) },
-	{ "mount 20 widgets", none, mounted(20, function(impl)
+	{ "mount 20 widgets", none, mounted(20, function(impl: Implementation)
 		impl.pebble.widget({ title = "a", subtitle = "b", bind_to_close = none })
 	end) },
 	{ "mount 5 tablesheets", none, mounted(5, tablesheet) },
 	{
 		"5 idle widgets, 1000 frames",
-		function(impl)
+		function(impl: Implementation)
 			return impl.vide.root(function()
 				for _ = 1, 5 do
 					impl.pebble.widget({ title = "a" })
@@ -147,7 +150,7 @@ H.bench(base, now, {
 	},
 	{
 		"hover 100 buttons, 30 steps",
-		function(impl)
+		function(impl: Implementation)
 			local list = {}
 			local destroy = impl.vide.root(function()
 				for i = 1, 100 do
@@ -168,7 +171,7 @@ H.bench(base, now, {
 	},
 	{
 		"change the theme, 100 labels",
-		function(impl)
+		function(impl: Implementation)
 			return impl.vide.root(function()
 				for i = 1, 100 do
 					impl.pebble.typography({ text = `label {i}` })
@@ -187,7 +190,7 @@ H.bench(base, now, {
 	},
 	{
 		"bargraph: 60 bars, 20 new value lists",
-		function(impl)
+		function(impl: Implementation)
 			local values = impl.vide.source({})
 			local list = {}
 			for i = 1, 60 do
@@ -209,7 +212,7 @@ H.bench(base, now, {
 	},
 	{
 		"idle tablesheet, 5000 frames",
-		function(impl)
+		function(impl: Implementation)
 			return impl.vide.root(function()
 				impl.pebble.tablesheet({
 					columns = impl.vide.source({ { "a", "1" }, { "b", "2" } }),
@@ -229,7 +232,7 @@ H.bench(base, now, {
 	},
 	{
 		"virtualscroller: 100 scroll steps",
-		function(impl)
+		function(impl: Implementation)
 			local frame
 			local destroy = impl.vide.root(function()
 				frame = impl.pebble.virtualscroller({
@@ -256,7 +259,7 @@ H.bench(base, now, {
 	},
 	{
 		"virtualscroller: smooth scrolling, 400 steps of 5 px",
-		function(impl)
+		function(impl: Implementation)
 			local frame
 			local destroy = impl.vide.root(function()
 				frame = impl.pebble.virtualscroller({

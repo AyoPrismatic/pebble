@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.vide)
 local pane = require(script.Parent.Parent.components.display.pane)
 local typography = require(script.Parent.Parent.components.display.typography)

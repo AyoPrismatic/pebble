@@ -1,3 +1,6 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
 local theme = require(script.Parent.Parent.Parent.util.theme)
 
@@ -17,7 +20,7 @@ return function(props: props)
 		Position = props.position,
 		AutoLocalize = false,
 		Size = function()
-			return UDim2.new(1, 0, 0, read(props.thickness) or 1)
+			return UDim2.new(1, 0, 0, (read(props.thickness) :: number?) or 1)
 		end,
 	}
 end

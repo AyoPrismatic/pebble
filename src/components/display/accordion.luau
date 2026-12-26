@@ -1,4 +1,8 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 local theme = require(script.Parent.Parent.Parent.util.theme)
 local container = require(script.Parent.Parent.util.container)
 local padding = require(script.Parent.Parent.util.padding)
@@ -6,17 +10,16 @@ local typography = require(script.Parent.typography)
 
 local create = vide.create
 local source = vide.source
-local changed = vide.changed
+local changed = bindings.changed
 local spring = vide.spring
 
 local CHEVRON_DOWN = "rbxassetid://10709790948"
-local CHEVRON_UP = "rbxassetid://10709791523"
 
 type can<T> = T | () -> T
 type props = {
 	text: can<string>,
 	expanded: () -> boolean,
-	set_expanded: (boolean) -> (),
+	set_expanded: (boolean) -> ...unknown,
 
 	[any]: any
 }
@@ -80,7 +83,7 @@ return function(props: props)
 				truncate = Enum.TextTruncate.SplitWord,
 				xalignment = Enum.TextXAlignment.Left,
 
-				create "UIFlexItem" {
+				bindings.create "UIFlexItem" {
 					FlexMode = Enum.UIFlexMode.Fill
 				}
 			},

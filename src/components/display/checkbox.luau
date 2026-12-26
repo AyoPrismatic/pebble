@@ -1,4 +1,8 @@
+--!strict
+--!optimize 2
+
 local vide = require(script.Parent.Parent.Parent.Parent.vide)
+local bindings = require(script.Parent.Parent.Parent.util.bindings)
 local anim = require(script.Parent.Parent.Parent.util.anim)
 local theme = require(script.Parent.Parent.Parent.util.theme)
 
@@ -10,7 +14,7 @@ type can<T> = (() -> T) | T
 type Background = {
     position: can<UDim2>?,
     size: can<UDim2>?,
-    anchorpoint: can<UDim2>?,
+    anchorpoint: can<Vector2>?,
     automaticsize: can<Enum.AutomaticSize>?,
 
     layoutorder: can<number>?,
@@ -38,7 +42,7 @@ return function(props: Background)
             return if read(props.checked) then theme.acc[3]() else theme.bg[1]()
         end),
 
-        create "UIStroke" {
+        bindings.create "UIStroke" {
             Color = function()
                 return if read(props.checked) then theme.acc[0]() else theme.bg[-3]()
             end
